@@ -109,55 +109,55 @@ export default function Products() {
 
       </div>
 
-      {/* PRODUCTS */}
-      <div className="product-grid">
+        {/* PRODUCTS */}
+        <div className="product-grid">
 
-        {products.map((product) => {
+          {products.map((product) => {
 
-          const image = productImages.find(
-            (item) => item.product === product.id
-          );
+            const image = productImages.find(
+              (item) => item.product === product.id
+            );
 
-          return (
-            <div
-              className="product-card"
-              key={product.id}
-              onClick={() => navigate(`/products/${product.id}`)}
-            >
-
-              {image ? (
-                <img
-                  src={imageUrl(image.image)}
-                  alt={product.name}
-                  className="product-image"
-                />
-              ) : (
-                <div className="product-image">
-                  No Image
-                </div>
-              )}
-
-              <h3>{product.name}</h3>
-
-              <p className="price">
-                ₹{product.price}
-              </p>
-
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  addToCart(product);
-                }}
+            return (
+              <div
+                className="product-card"
+                key={product.id}
+                onClick={() => navigate(`/products/${product.id}`)}
               >
-                Add to Cart
-              </button>
 
-            </div>
-          );
-        })}
+                {image ? (
+                  <img
+                    src={imageUrl(image.image)}
+                    alt={product.name}
+                    className="product-image"
+                  />
+                ) : (
+                  <div className="product-image">
+                    No Image
+                  </div>
+                )}
+
+                <h3>{product.name}</h3>
+
+                <p className="price">
+                  ₹{product.price}
+                </p>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    addToCart(product);
+                  }}
+                >
+                  Add to Cart
+                </button>
+
+              </div>
+            );
+          })}
+
+        </div>
 
       </div>
-
-    </div>
-  );
-}
+    );
+  }
