@@ -4,6 +4,7 @@ import { useTheme } from "../context/ThemeContext";
 import api from "../api";
 import "./Products.css";
 
+
 const BASE_URL =
   import.meta.env.VITE_API_URL || "https://0fxbpgxl-8000.inc1.devtunnels.ms";
 
@@ -19,29 +20,52 @@ export default function Products() {
   const [productImages, setProductImages] = useState([]);
   const [, setMessage] = useState("");
 
+  const [search, setSearch] = useState("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [ordering, setOrdering] = useState("");
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        const [productRes, imageRes] = await Promise.all([
-          api.get("/products/"),
-          api.get("/product-images/"),
-        ]);
+  const loadData = async () => {
+    try {
+      const params = {
+        page: currentPage,
+        search: search,
+        min_price: minPrice,
+        max_price: maxPrice,
+        ordering: ordering,
+      };
 
-        setProducts(productRes.data.results ?? productRes.data);
-        setProductImages(imageRes.data.results ?? imageRes.data);
-      } catch (err) {
-        if (err.response?.status === 401) {
-          localStorage.removeItem("access");
-          localStorage.removeItem("refresh");
-          navigate("/login");
-        } else {
-          setMessage("Could not load products.");
-        }
+      const [productRes, imageRes] = await Promise.all([
+        api.get("/products/", { params }),
+        api.get("/product-images/"),
+      ]);
+
+      console.log("PRODUCTS:", productRes.data);
+      console.log("IMAGES:", imageRes.data);
+
+      setProducts(productRes.data.results ?? productRes.data);
+
+      setTotalPages(productRes.data.total_pages ?? 1);
+
+      setProductImages(imageRes.data.results ?? imageRes.data);
+    } catch (err) {
+      if (err.response?.status === 401) {
+        localStorage.removeItem("access");
+        localStorage.removeItem("refresh");
+        navigate("/login");
+      } else {
+        setMessage("Could not load products.");
       }
-    };
+    }
+  };
 
-    loadData();
-  }, [navigate]);
+  loadData();
+}, [navigate, currentPage, search, minPrice, maxPrice, ordering]);
+
 
   const addToCart = async (product) => {
     try {
@@ -61,39 +85,7 @@ export default function Products() {
   return (
     <div>
 
-      {/* HEADER */}
-      <header className="store-header">
-
-        <div className="store-logo">
-          🛒 My Store
-        </div>
-
-        <div className="search-box">
-          <span className="search-icon">🔍</span>
-
-          <input
-            type="text"
-            placeholder="Search products..."
-          />
-        </div>
-
-        <div className="header-actions">
-
-          <button className="wishlist-button">
-            ♡ Wishlist
-          </button>
-
-          <button className="cart-button">
-            🛒 Cart
-          </button>
-
-          <button className="account-button">
-            👤 Account
-          </button>
-
-        </div>
-
-      </header>
+      
 
       {/* THEME BUTTON */}
       <button className="theme" onClick={toggleTheme}>
@@ -157,6 +149,26 @@ export default function Products() {
           })}
 
         </div>
+
+        <div className="pagination">
+  <button
+    onClick={() => setCurrentPage(currentPage - 1)}
+    disabled={currentPage === 1}
+  >
+    Previous
+  </button>
+
+  <span>
+    Page {currentPage} of {totalPages}
+  </span>
+
+  <button
+    onClick={() => setCurrentPage(currentPage + 1)}
+    disabled={currentPage === totalPages}
+  >
+    Next
+  </button>
+</div>
 
       </div>
     );

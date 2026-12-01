@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import {Link, useNavigate } from "react-router-dom";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import api from "./api";
 import loginBg from "./assets/LOGIN-PAGE BG.jpg";
@@ -18,8 +18,8 @@ function LoginPage() {
         password: password,
       });
 
-      localStorage.setItem("access", data.access);
-      localStorage.setItem("refresh", data.refresh);
+      sessionStorage.setItem("access", data.access);
+      sessionStorage.setItem("refresh", data.refresh);
 
       navigate("/");
     } catch (error) {
@@ -132,13 +132,12 @@ function LoginPage() {
               Remember me
             </label>
 
-            <a
-              href="#"
-              className="text-blue-600 no-underline"
-            >
-              Forgot Password?
-            </a>
-
+           <Link
+  to="/forgot-password"
+  className="text-blue-600 no-underline"
+>
+  Forgot Password?
+</Link>
           </div>
 
           {/* LOGIN BUTTON */}

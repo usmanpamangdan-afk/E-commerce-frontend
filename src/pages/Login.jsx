@@ -30,9 +30,8 @@ export default function Login() {
     try {
       const { data } = await api.post("/login/", form);
 
-      localStorage.setItem("access", data.access);
-      localStorage.setItem("refresh", data.refresh);
-
+      sessionStorage.setItem("access", data.access);
+      sessionStorage.setItem("refresh", data.refresh);
       navigate("/");
     } catch (err) {
       setError(
