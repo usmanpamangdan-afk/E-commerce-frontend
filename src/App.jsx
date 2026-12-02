@@ -8,6 +8,12 @@ import About from "./pages/About";
 import Products from "./pages/Products";
 import ProductDetails from "./pages/ProductDetails";
 import Contact from "./pages/Contact";
+import ForgotPassword from "./pages/ForgotPassword";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import Terms from "./pages/Terms";
+import Returns from "./pages/ReturnRefund";
+
+
 
 function PrivateRoute({ children }) {
   return sessionStorage.getItem("access")
@@ -31,6 +37,12 @@ function App() {
         <Route
           path="/register"
           element={<Register />}
+        />
+
+        {/* FORGOT PASSWORD */}
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
         />
 
         {/* HOME */}
@@ -79,6 +91,36 @@ function App() {
           element={
             <PrivateRoute>
               <Contact />
+            </PrivateRoute>
+          }
+        />
+
+        {/* PRIVACY POLICY */}
+        <Route
+          path="/privacy-policy"
+          element={
+            <PrivateRoute>
+              <PrivacyPolicy />
+            </PrivateRoute>
+          }
+        />
+
+        {/* TERMS & CONDITIONS */}
+        <Route
+          path="/terms"
+          element={
+            <PrivateRoute>
+              <Terms />
+            </PrivateRoute>
+          }
+        />
+
+        {/* RETURN & REFUND POLICY */}
+        <Route
+          path="/returns"
+          element={
+            <PrivateRoute>
+              <Returns />
             </PrivateRoute>
           }
         />

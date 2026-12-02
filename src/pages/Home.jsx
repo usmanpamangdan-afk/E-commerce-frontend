@@ -1,12 +1,14 @@
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import "./Home.css";
+import Footer from "../components/Footer";
 
 export default function Home() {
   return (
     <div className="home-page">
 
       <Header />
+      
 
       {/* HERO SECTION */}
       <section className="hero-section">
@@ -111,6 +113,8 @@ export default function Home() {
         </div>
 
       </section>
+
+      <Footer />
 
     </div>
   );

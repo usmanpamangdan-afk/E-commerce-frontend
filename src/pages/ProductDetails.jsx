@@ -1,12 +1,12 @@
-
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import Header from "../components/Header";
 import api from "../api";
 import "./ProductDetails.css";
+import Footer from "../components/Footer";
 
 const BASE_URL =
-  import.meta.env.VITE_API_URL ||
-  "https://0fxbpgxl-8000.inc1.devtunnels.ms";
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 const imageUrl = (path) =>
   path.startsWith("http") ? path : `${BASE_URL}${path}`;
@@ -37,10 +37,10 @@ export default function ProductDetails() {
           api.get("/carts/"),
         ]);
 
-        // Product
+        // PRODUCT
         setProduct(productResponse.data);
 
-        // Image
+        // IMAGE
         const images =
           imageResponse.data.results ?? imageResponse.data;
 
@@ -50,7 +50,7 @@ export default function ProductDetails() {
 
         setImage(productImage);
 
-        // Variant
+        // VARIANT
         const variants =
           variantResponse.data.results ?? variantResponse.data;
 
@@ -60,21 +60,22 @@ export default function ProductDetails() {
 
         setVariant(productVariant);
 
-        // Cart
-
+        // CART
         const carts =
-  cartResponse.data.results ?? cartResponse.data;
+          cartResponse.data.results ?? cartResponse.data;
 
-  console.log("CARTS FROM FRONTEND:", carts);
+        console.log("CARTS FROM FRONTEND:", carts);
 
-if (Array.isArray(carts) && carts.length > 0) {
-  setCart(carts[0]);
-} else {
-  console.log("No cart found:", cartResponse.data);
-}
-
+        if (Array.isArray(carts) && carts.length > 0) {
+          setCart(carts[0]);
+        } else {
+          console.log("No cart found:", cartResponse.data);
+        }
       } catch (error) {
-        console.log("Error:", error.response?.data);
+        console.log(
+          "Error:",
+          error.response?.data
+        );
       } finally {
         setLoading(false);
       }
@@ -83,6 +84,7 @@ if (Array.isArray(carts) && carts.length > 0) {
     loadProduct();
   }, [id]);
 
+  // ADD TO CART
   const handleAddToCart = async () => {
     if (!cart) {
       alert("Cart not found.");
@@ -103,23 +105,41 @@ if (Array.isArray(carts) && carts.length > 0) {
 
       alert("Product added to cart!");
     } catch (error) {
-      console.log("Cart Error:", error.response?.data);
-      alert(JSON.stringify(error.response?.data));
+      console.log(
+        "Cart Error:",
+        error.response?.data
+      );
+
+      alert(
+        JSON.stringify(
+          error.response?.data
+        )
+      );
     }
   };
 
+  // LOADING
   if (loading) {
     return (
-      <div className="product-loading">
-        <h2>Loading product...</h2>
+      <div className="product-details-page">
+        <Header />
+
+        <div className="product-loading">
+          <h2>Loading product...</h2>
+        </div>
       </div>
     );
   }
 
+  // PRODUCT NOT FOUND
   if (!product) {
     return (
-      <div className="product-loading">
-        <h2>Product not found</h2>
+      <div className="product-details-page">
+        <Header />
+
+        <div className="product-loading">
+          <h2>Product not found</h2>
+        </div>
       </div>
     );
   }
@@ -127,9 +147,12 @@ if (Array.isArray(carts) && carts.length > 0) {
   return (
     <div className="product-details-page">
 
+      {/* HEADER */}
+      <Header />
+
       {/* BACK BUTTON */}
       <button
-        onClick={() => navigate("/")}
+        onClick={() => navigate("/products")}
         className="back-button"
       >
         ← Back to Products
@@ -140,6 +163,7 @@ if (Array.isArray(carts) && carts.length > 0) {
 
         {/* PRODUCT IMAGE */}
         <div className="product-image-section">
+
           {image ? (
             <img
               src={imageUrl(image.image)}
@@ -151,6 +175,7 @@ if (Array.isArray(carts) && carts.length > 0) {
               No Image Available
             </div>
           )}
+
         </div>
 
         {/* PRODUCT INFORMATION */}
@@ -164,16 +189,21 @@ if (Array.isArray(carts) && carts.length > 0) {
             ₹{product.price}
           </p>
 
+          {/* DESCRIPTION */}
           <div className="product-description">
+
             <h3>Description</h3>
 
             <p>
-              {product.description || "No description available."}
+              {product.description ||
+                "No description available."}
             </p>
+
           </div>
 
           {/* QUANTITY */}
           <div className="quantity-section">
+
             <label>Quantity</label>
 
             <input
@@ -181,9 +211,12 @@ if (Array.isArray(carts) && carts.length > 0) {
               min="1"
               value={quantity}
               onChange={(e) =>
-                setQuantity(Number(e.target.value))
+                setQuantity(
+                  Number(e.target.value)
+                )
               }
             />
+
           </div>
 
           {/* ADD TO CART */}
@@ -195,7 +228,11 @@ if (Array.isArray(carts) && carts.length > 0) {
           </button>
 
         </div>
+
       </div>
+
+      <Footer />
+
     </div>
   );
 }

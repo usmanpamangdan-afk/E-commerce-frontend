@@ -1,16 +1,91 @@
-
-import Header from "../components/header";
+import Header from "../components/Header";
+import "./About.css";
+import Footer from "../components/Footer";
 
 export default function About() {
   return (
-    <div>
+    <div className="about-page">
 
       <Header />
 
-      <main>
-        <h1>About Us</h1>
-        <p>Welcome to our e-commerce store.</p>
-      </main>
+      {/* HERO SECTION */}
+      <section className="about-hero">
+        <div className="about-hero-content">
+          <h1>About Our Store</h1>
+
+          <p>
+            Making online shopping simple, convenient, and enjoyable.
+          </p>
+        </div>
+      </section>
+
+      {/* ABOUT SECTION */}
+      <section className="about-content">
+
+        <div className="about-text">
+          <h2>Who We Are</h2>
+
+          <p>
+            Welcome to our e-commerce store, your trusted destination
+            for quality products and a smooth online shopping experience.
+          </p>
+
+          <p>
+            We are building a simple and customer-friendly shopping
+            platform where you can discover products, compare options,
+            and place your orders with ease.
+          </p>
+
+          <p>
+            Our goal is to make online shopping comfortable, reliable,
+            and accessible for everyone.
+          </p>
+        </div>
+
+      </section>
+
+      {/* FEATURES */}
+      <section className="about-features">
+
+          <h2 className="features-title">Why Choose Us?</h2>
+
+
+        <div className="about-feature-card">
+          <div className="feature-icon">🛍️</div>
+          <h3>Quality Products</h3>
+          <p>
+            We aim to provide useful and reliable products for our customers.
+          </p>
+        </div>
+
+        <div className="about-feature-card">
+          <div className="feature-icon">🚚</div>
+          <h3>Fast Delivery</h3>
+          <p>
+            We focus on making your shopping and delivery experience smooth.
+          </p>
+        </div>
+
+        <div className="about-feature-card">
+          <div className="feature-icon">🔒</div>
+          <h3>Secure Shopping</h3>
+          <p>
+            Your account and shopping experience are designed with security
+            in mind.
+          </p>
+        </div>
+
+        <div className="about-feature-card">
+          <div className="feature-icon">❤️</div>
+          <h3>Customer First</h3>
+          <p>
+            Our goal is to make every shopping experience simple and enjoyable.
+          </p>
+        </div>
+
+      </section>
+
+      <Footer />
 
     </div>
   );

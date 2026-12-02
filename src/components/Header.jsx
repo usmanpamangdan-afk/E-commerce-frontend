@@ -1,17 +1,18 @@
 
 import { NavLink } from "react-router-dom";
+import { useTheme } from "../context/ThemeContext";
 import "./Header.css";
 
 export default function Header() {
+  const { darkMode, toggleTheme } = useTheme();
+
   return (
     <header className="store-header">
 
-      {/* LOGO */}
       <NavLink to="/" className="store-logo">
         🛒 E-Shop
       </NavLink>
 
-      {/* NAVIGATION */}
       <nav className="store-nav">
 
         <NavLink to="/" className="nav-link">
@@ -29,6 +30,13 @@ export default function Header() {
         <NavLink to="/contact" className="nav-link">
           Contact
         </NavLink>
+
+        <button
+          className="theme-button"
+          onClick={toggleTheme}
+        >
+          {darkMode ? "☀️ Light" : "🌙 Dark"}
+        </button>
 
       </nav>
 

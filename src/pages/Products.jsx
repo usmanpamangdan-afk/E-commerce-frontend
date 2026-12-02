@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useTheme } from "../context/ThemeContext";
+import Header from "../components/Header";
 import api from "../api";
 import "./Products.css";
-
-
+import Footer from "../components/Footer";
 const BASE_URL =
-  import.meta.env.VITE_API_URL || "https://0fxbpgxl-8000.inc1.devtunnels.ms";
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 const imageUrl = (path) =>
   path.startsWith("http") ? path : `${BASE_URL}${path}`;
@@ -14,59 +13,59 @@ const imageUrl = (path) =>
 export default function Products() {
   const navigate = useNavigate();
 
-  const { darkMode, toggleTheme } = useTheme();
-
   const [products, setProducts] = useState([]);
   const [productImages, setProductImages] = useState([]);
   const [, setMessage] = useState("");
 
+  // SEARCH
   const [search, setSearch] = useState("");
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
-  const [ordering, setOrdering] = useState("");
 
+  // PAGINATION
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
   useEffect(() => {
-  const loadData = async () => {
-    try {
-      const params = {
-        page: currentPage,
-        search: search,
-        min_price: minPrice,
-        max_price: maxPrice,
-        ordering: ordering,
-      };
+    const loadData = async () => {
+      try {
+        const params = {
+          page: currentPage,
+          search: search,
+        };
 
-      const [productRes, imageRes] = await Promise.all([
-        api.get("/products/", { params }),
-        api.get("/product-images/"),
-      ]);
+        const [productRes, imageRes] = await Promise.all([
+          api.get("/products/", { params }),
+          api.get("/product-images/"),
+        ]);
 
-      console.log("PRODUCTS:", productRes.data);
-      console.log("IMAGES:", imageRes.data);
+        console.log("PRODUCTS:", productRes.data);
+        console.log("IMAGES:", imageRes.data);
 
-      setProducts(productRes.data.results ?? productRes.data);
+        setProducts(productRes.data.results ?? productRes.data);
 
-      setTotalPages(productRes.data.total_pages ?? 1);
+        setTotalPages(productRes.data.total_pages ?? 1);
 
-      setProductImages(imageRes.data.results ?? imageRes.data);
-    } catch (err) {
-      if (err.response?.status === 401) {
-        localStorage.removeItem("access");
-        localStorage.removeItem("refresh");
-        navigate("/login");
-      } else {
-        setMessage("Could not load products.");
+        setProductImages(imageRes.data.results ?? imageRes.data);
+      } catch (err) {
+        if (err.response?.status === 401) {
+          sessionStorage.removeItem("access");
+          sessionStorage.removeItem("refresh");
+          navigate("/login");
+        } else {
+          setMessage("Could not load products.");
+        }
       }
-    }
+    };
+
+    loadData();
+  }, [navigate, currentPage, search]);
+
+  // SEARCH
+  const handleSearch = (e) => {
+    setSearch(e.target.value);
+    setCurrentPage(1);
   };
 
-  loadData();
-}, [navigate, currentPage, search, minPrice, maxPrice, ordering]);
-
-
+  // ADD TO CART
   const addToCart = async (product) => {
     try {
       await api.post("/cart-items/", {
@@ -83,28 +82,36 @@ export default function Products() {
   };
 
   return (
-    <div>
+    <div className="products-page-container">
 
-      
-
-      {/* THEME BUTTON */}
-      <button className="theme" onClick={toggleTheme}>
-        {darkMode ? "☀️ Light Mode" : "🌙 Dark Mode"}
-      </button>
+      {/* HEADER */}
+      <Header />
 
       {/* PAGE TITLE */}
-      <div className="products-page">
-
+      <section className="products-page">
         <h1>E-Commerce Store</h1>
-
         <h2>Products</h2>
+      </section>
 
+      {/* SEARCH */}
+      <div className="product-search">
+        <input
+          type="text"
+          placeholder="Search products..."
+          value={search}
+          onChange={handleSearch}
+        />
       </div>
 
-        {/* PRODUCTS */}
-        <div className="product-grid">
+      {/* PRODUCTS */}
+      <div className="product-grid">
 
-          {products.map((product) => {
+        {products.length === 0 ? (
+          <p className="no-products">
+            No products found.
+          </p>
+        ) : (
+          products.map((product) => {
 
             const image = productImages.find(
               (item) => item.product === product.id
@@ -114,9 +121,12 @@ export default function Products() {
               <div
                 className="product-card"
                 key={product.id}
-                onClick={() => navigate(`/products/${product.id}`)}
+                onClick={() =>
+                  navigate(`/products/${product.id}`)
+                }
               >
 
+                {/* PRODUCT IMAGE */}
                 {image ? (
                   <img
                     src={imageUrl(image.image)}
@@ -124,17 +134,20 @@ export default function Products() {
                     className="product-image"
                   />
                 ) : (
-                  <div className="product-image">
+                  <div className="product-image no-image">
                     No Image
                   </div>
                 )}
 
+                {/* PRODUCT NAME */}
                 <h3>{product.name}</h3>
 
+                {/* PRODUCT PRICE */}
                 <p className="price">
                   ₹{product.price}
                 </p>
 
+                {/* ADD TO CART */}
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
@@ -146,30 +159,40 @@ export default function Products() {
 
               </div>
             );
-          })}
-
-        </div>
-
-        <div className="pagination">
-  <button
-    onClick={() => setCurrentPage(currentPage - 1)}
-    disabled={currentPage === 1}
-  >
-    Previous
-  </button>
-
-  <span>
-    Page {currentPage} of {totalPages}
-  </span>
-
-  <button
-    onClick={() => setCurrentPage(currentPage + 1)}
-    disabled={currentPage === totalPages}
-  >
-    Next
-  </button>
-</div>
+          })
+        )}
 
       </div>
-    );
-  }
+
+      {/* PAGINATION */}
+      <div className="pagination">
+
+        <button
+          onClick={() =>
+            setCurrentPage(currentPage - 1)
+          }
+          disabled={currentPage === 1}
+        >
+          Previous
+        </button>
+
+        <span>
+          Page {currentPage} of {totalPages}
+        </span>
+
+        <button
+          onClick={() =>
+            setCurrentPage(currentPage + 1)
+          }
+          disabled={currentPage === totalPages}
+        >
+          Next
+        </button>
+
+      </div>
+
+      <Footer />
+
+    </div>
+  );
+}

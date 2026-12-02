@@ -1,0 +1,65 @@
+.policy-page {
+  min-height: 100vh;
+  background: #f5f7fa;
+  color: #222;
+}
+
+.policy-container {
+  width: 90%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 60px 20px;
+}
+
+.policy-container h1 {
+  text-align: center;
+  font-size: 38px;
+  margin-bottom: 40px;
+  color: #222;
+}
+
+.policy-container h2 {
+  margin-top: 30px;
+  margin-bottom: 10px;
+  font-size: 22px;
+  color: #222;
+}
+
+.policy-container p {
+  font-size: 16px;
+  line-height: 1.7;
+  color: #555;
+}
+
+
+/* DARK MODE */
+
+body.dark-theme .policy-page {
+  background: #121212;
+}
+
+body.dark-theme .policy-container h1,
+body.dark-theme .policy-container h2 {
+  color: #ffffff;
+}
+
+body.dark-theme .policy-container p {
+  color: #c7c7c7;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .policy-container {
+    padding: 40px 15px;
+  }
+
+  .policy-container h1 {
+    font-size: 30px;
+  }
+
+  .policy-container h2 {
+    font-size: 20px;
+  }
+}
