@@ -1,7 +1,8 @@
 import Header from "../components/Header";
 import "./About.css";
 import Footer from "../components/Footer";
-
+import aboutImage from "/medias/about-content.webp";
+import { ShoppingBagIcon, TruckIcon, LockClosedIcon, HeartIcon } from "@heroicons/react/24/outline";
 export default function About() {
   return (
     <div className="about-page">
@@ -20,30 +21,33 @@ export default function About() {
       </section>
 
       {/* ABOUT SECTION */}
-      <section className="about-content">
+<section className="about-content">
 
-        <div className="about-text">
-          <h2>Who We Are</h2>
+  <div className="about-image">
+    <img src={aboutImage} alt="Our products" />
+  </div>
 
-          <p>
-            Welcome to our e-commerce store, your trusted destination
-            for quality products and a smooth online shopping experience.
-          </p>
+  <div className="about-text">
+    <h2>Who We Are</h2>
 
-          <p>
-            We are building a simple and customer-friendly shopping
-            platform where you can discover products, compare options,
-            and place your orders with ease.
-          </p>
+    <p>
+      Welcome to our e-commerce store, your trusted destination
+      for quality products and a smooth online shopping experience.
+    </p>
 
-          <p>
-            Our goal is to make online shopping comfortable, reliable,
-            and accessible for everyone.
-          </p>
-        </div>
+    <p>
+      We are building a simple and customer-friendly shopping
+      platform where you can discover products, compare options,
+      and place your orders with ease.
+    </p>
 
-      </section>
+    <p>
+      Our goal is to make online shopping comfortable, reliable,
+      and accessible for everyone.
+    </p>
+  </div>
 
+</section>
       {/* FEATURES */}
       <section className="about-features">
 
@@ -51,7 +55,9 @@ export default function About() {
 
 
         <div className="about-feature-card">
-          <div className="feature-icon">🛍️</div>
+          <div className="feature-icon">
+            <ShoppingBagIcon />
+          </div>
           <h3>Quality Products</h3>
           <p>
             We aim to provide useful and reliable products for our customers.
@@ -59,7 +65,9 @@ export default function About() {
         </div>
 
         <div className="about-feature-card">
-          <div className="feature-icon">🚚</div>
+          <div className="feature-icon">
+            <TruckIcon />
+          </div>
           <h3>Fast Delivery</h3>
           <p>
             We focus on making your shopping and delivery experience smooth.
@@ -67,7 +75,9 @@ export default function About() {
         </div>
 
         <div className="about-feature-card">
-          <div className="feature-icon">🔒</div>
+          <div className="feature-icon">
+            <LockClosedIcon />
+          </div>
           <h3>Secure Shopping</h3>
           <p>
             Your account and shopping experience are designed with security
@@ -76,7 +86,9 @@ export default function About() {
         </div>
 
         <div className="about-feature-card">
-          <div className="feature-icon">❤️</div>
+          <div className="feature-icon">
+            <HeartIcon />
+          </div>
           <h3>Customer First</h3>
           <p>
             Our goal is to make every shopping experience simple and enjoyable.

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
@@ -17,24 +18,17 @@ export default function ProductDetails() {
 
   const [product, setProduct] = useState(null);
   const [image, setImage] = useState(null);
-  const [variant, setVariant] = useState(null);
-  const [cart, setCart] = useState(null);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
 
   useEffect(() => {
     const loadProduct = async () => {
       try {
-        const [
-          productResponse,
-          imageResponse,
-          variantResponse,
-          cartResponse,
-        ] = await Promise.all([
+        // Load only product and images.
+        // These are public, so logged-out users can view them.
+        const [productResponse, imageResponse] = await Promise.all([
           api.get(`/products/${id}/`),
           api.get("/product-images/"),
-          api.get("/product-variants/"),
-          api.get("/carts/"),
         ]);
 
         // PRODUCT
@@ -48,32 +42,11 @@ export default function ProductDetails() {
           (item) => item.product === Number(id)
         );
 
-        setImage(productImage);
+        setImage(productImage || null);
 
-        // VARIANT
-        const variants =
-          variantResponse.data.results ?? variantResponse.data;
-
-        const productVariant = variants.find(
-          (item) => item.product === Number(id)
-        );
-
-        setVariant(productVariant);
-
-        // CART
-        const carts =
-          cartResponse.data.results ?? cartResponse.data;
-
-        console.log("CARTS FROM FRONTEND:", carts);
-
-        if (Array.isArray(carts) && carts.length > 0) {
-          setCart(carts[0]);
-        } else {
-          console.log("No cart found:", cartResponse.data);
-        }
       } catch (error) {
         console.log(
-          "Error:",
+          "Product loading error:",
           error.response?.data
         );
       } finally {
@@ -86,24 +59,88 @@ export default function ProductDetails() {
 
   // ADD TO CART
   const handleAddToCart = async () => {
-    if (!cart) {
-      alert("Cart not found.");
-      return;
-    }
+    // Check login first
+    const accessToken = sessionStorage.getItem("access");
 
-    if (!variant) {
-      alert("This product has no variant available.");
+    if (!accessToken) {
+      navigate("/login", {
+        state: {
+          from: `/products/${id}`,
+        },
+      });
+
       return;
     }
 
     try {
+      // Get user's cart
+      const cartResponse = await api.get("/carts/");
+
+      const carts =
+        cartResponse.data.results ?? cartResponse.data;
+
+      let cart;
+
+      if (Array.isArray(carts) && carts.length > 0) {
+        cart = carts[0];
+      } else {
+        // Create cart if user doesn't have one
+        const newCartResponse = await api.post("/carts/");
+        cart = newCartResponse.data;
+      }
+
+      // Get product variants
+      const variantResponse =
+        await api.get("/product-variants/");
+
+      const variants =
+        variantResponse.data.results ?? variantResponse.data;
+
+      const productVariant = variants.find(
+        (item) => item.product === Number(id)
+      );
+
+      if (!productVariant) {
+        alert("This product has no variant available.");
+        return;
+      }
+
+      // Check if product already exists in cart
+      const cartItemsResponse =
+        await api.get("/cart-items/");
+
+      const cartItems =
+        cartItemsResponse.data.results ??
+        cartItemsResponse.data;
+
+      const existingItem = cartItems.find(
+        (item) =>
+          item.cart === cart.id &&
+          item.variant === productVariant.id
+      );
+
+      if (existingItem) {
+        // Increase quantity
+        await api.patch(
+          `/cart-items/${existingItem.id}/`,
+          {
+            quantity: existingItem.quantity + quantity,
+          }
+        );
+
+        alert("Product quantity increased in cart!");
+        return;
+      }
+
+      // Add new product to cart
       await api.post("/cart-items/", {
         cart: cart.id,
-        variant: variant.id,
+        variant: productVariant.id,
         quantity: quantity,
       });
 
       alert("Product added to cart!");
+
     } catch (error) {
       console.log(
         "Cart Error:",
@@ -111,9 +148,8 @@ export default function ProductDetails() {
       );
 
       alert(
-        JSON.stringify(
-          error.response?.data
-        )
+        error.response?.data?.detail ||
+        "Could not add product to cart."
       );
     }
   };
@@ -127,6 +163,8 @@ export default function ProductDetails() {
         <div className="product-loading">
           <h2>Loading product...</h2>
         </div>
+
+        <Footer />
       </div>
     );
   }
@@ -140,6 +178,8 @@ export default function ProductDetails() {
         <div className="product-loading">
           <h2>Product not found</h2>
         </div>
+
+        <Footer />
       </div>
     );
   }
@@ -212,7 +252,7 @@ export default function ProductDetails() {
               value={quantity}
               onChange={(e) =>
                 setQuantity(
-                  Number(e.target.value)
+                  Math.max(1, Number(e.target.value))
                 )
               }
             />
@@ -231,6 +271,7 @@ export default function ProductDetails() {
 
       </div>
 
+      {/* FOOTER */}
       <Footer />
 
     </div>

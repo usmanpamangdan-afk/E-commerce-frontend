@@ -1,9 +1,8 @@
-
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import LoginPage from "./login-page";
 import Register from "./pages/Register";
-import Home from "./pages/Home";
+import Home from "./pages/home";
 import About from "./pages/About";
 import Products from "./pages/Products";
 import ProductDetails from "./pages/ProductDetails";
@@ -12,121 +11,52 @@ import ForgotPassword from "./pages/ForgotPassword";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Terms from "./pages/Terms";
 import Returns from "./pages/ReturnRefund";
+import Cart from "./pages/cart";
 
 
 
 function PrivateRoute({ children }) {
-  return sessionStorage.getItem("access")
-    ? children
-    : <Navigate to="/login" />;
+  const location = useLocation();
+
+  return sessionStorage.getItem("access") ? (
+    children
+  ) : (
+    <Navigate to="/login" state={{ from: location }} replace />
+  );
 }
 
 function App() {
   return (
     <BrowserRouter>
-
       <Routes>
 
-        {/* LOGIN */}
-        <Route
-          path="/login"
-          element={<LoginPage />}
-        />
+        {/* AUTH */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
 
-        {/* REGISTER */}
+        {/* PUBLIC PAGES */}
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/products" element={<Products />} />
+        <Route path="/products/:id" element={<ProductDetails />} />
+        <Route path="/contact" element={<Contact />} />
+        {/* PRIVATE PAGES */}
         <Route
-          path="/register"
-          element={<Register />}
-        />
-
-        {/* FORGOT PASSWORD */}
-        <Route
-          path="/forgot-password"
-          element={<ForgotPassword />}
-        />
-
-        {/* HOME */}
-        <Route
-          path="/"
+          path="/cart"
           element={
             <PrivateRoute>
-              <Home />
+              <Cart />
             </PrivateRoute>
           }
         />
 
-        {/* ABOUT */}
-        <Route
-          path="/about"
-          element={
-            <PrivateRoute>
-              <About />
-            </PrivateRoute>
-          }
-        />
-
-        {/* PRODUCTS */}
-        <Route
-          path="/products"
-          element={
-            <PrivateRoute>
-              <Products />
-            </PrivateRoute>
-          }
-        />
-
-        {/* PRODUCT DETAILS */}
-        <Route
-          path="/products/:id"
-          element={
-            <PrivateRoute>
-              <ProductDetails />
-            </PrivateRoute>
-          }
-        />
-
-        {/* CONTACT */}
-        <Route
-          path="/contact"
-          element={
-            <PrivateRoute>
-              <Contact />
-            </PrivateRoute>
-          }
-        />
-
-        {/* PRIVACY POLICY */}
-        <Route
-          path="/privacy-policy"
-          element={
-            <PrivateRoute>
-              <PrivacyPolicy />
-            </PrivateRoute>
-          }
-        />
-
-        {/* TERMS & CONDITIONS */}
-        <Route
-          path="/terms"
-          element={
-            <PrivateRoute>
-              <Terms />
-            </PrivateRoute>
-          }
-        />
-
-        {/* RETURN & REFUND POLICY */}
-        <Route
-          path="/returns"
-          element={
-            <PrivateRoute>
-              <Returns />
-            </PrivateRoute>
-          }
-        />
+        {/* FOOTER PAGES */}
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/returns" element={<Returns />} />
 
       </Routes>
-
     </BrowserRouter>
   );
 }

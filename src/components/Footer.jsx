@@ -17,7 +17,7 @@ export default function Footer() {
 
           {/* Brand */}
           <div className="footer-section footer-brand">
-            <h2>🛒 E-Shop</h2>
+            <h2> E-Shop</h2>
 
             <p>
               Your one-stop destination for the latest products

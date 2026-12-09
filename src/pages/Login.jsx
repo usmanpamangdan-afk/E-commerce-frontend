@@ -1,9 +1,11 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import api from "../api";
 import "./Auth.css";
-
+import Header from "../components/Header";
+import Footer from "../components/Footer";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -32,6 +34,7 @@ export default function Login() {
 
       sessionStorage.setItem("access", data.access);
       sessionStorage.setItem("refresh", data.refresh);
+
       navigate("/");
     } catch (err) {
       setError(
@@ -44,69 +47,80 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-page">
+    <div className="login-page-wrapper">
 
-      <div className="login-animation">
-  <DotLottieReact
-  
-    src="/Login.lottie"
-    autoplay
-    loop
-    style={{
-      width: "400px",
-      height: "400px",
-    }}
-  />
-</div>
+      {/* HEADER */}
+      <Header />
 
-      {/* LOGIN FORM */}
-      <form
-        className="auth-card"
-        onSubmit={handleSubmit}
-      >
-        <h2>Login</h2>
+      {/* LOGIN SECTION */}
+      <main className="auth-page">
 
-        {error && (
-          <p className="auth-error">
-            {error}
-          </p>
-        )}
+        <div className="login-animation">
+          <DotLottieReact
+            src="/Login.lottie"
+            autoplay
+            loop
+            style={{
+              width: "400px",
+              height: "400px",
+            }}
+          />
+        </div>
 
-        <label>Email</label>
-
-        <input
-          type="email"
-          name="email"
-          value={form.email}
-          onChange={handleChange}
-          required
-        />
-
-        <label>Password</label>
-
-        <input
-          type="password"
-          name="password"
-          value={form.password}
-          onChange={handleChange}
-          required
-        />
-
-        <button
-          type="submit"
-          disabled={loading}
+        {/* LOGIN FORM */}
+        <form
+          className="auth-card"
+          onSubmit={handleSubmit}
         >
-          {loading ? "Logging in..." : "Login"}
-        </button>
+          <h2>Login</h2>
 
-        <p className="auth-switch">
-          New here?{" "}
-          <Link to="/register">
-            Create an account
-          </Link>
-        </p>
+          {error && (
+            <p className="auth-error">
+              {error}
+            </p>
+          )}
 
-      </form>
+          <label>Email</label>
+
+          <input
+            type="email"
+            name="email"
+            value={form.email}
+            onChange={handleChange}
+            required
+          />
+
+          <label>Password</label>
+
+          <input
+            type="password"
+            name="password"
+            value={form.password}
+            onChange={handleChange}
+            required
+          />
+
+          <button
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? "Logging in..." : "Login"}
+          </button>
+
+          <p className="auth-switch">
+            New here?{" "}
+            <Link to="/register">
+              Create an account
+            </Link>
+          </p>
+
+        </form>
+
+      </main>
+
+      {/* FOOTER */}
+      <Footer />
+
     </div>
   );
-} 
+}

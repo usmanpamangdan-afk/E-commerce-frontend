@@ -1,7 +1,7 @@
 .store-footer {
   margin-top: 60px;
   color: white;
-  background-image: url("../assets/bg-footer.jpg");
+  background-image: url("../medias/footer.webp");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -9,7 +9,6 @@
 }
 
 .footer-overlay {
-  background: rgba(5, 15, 30, 0.88);
   padding-top: 50px;
 }
 
