@@ -1,0 +1,170 @@
+.orders-page-container {
+  min-height: 100vh;
+}
+
+.orders-page {
+  padding: 70px 8%;
+  min-height: 70vh;
+}
+
+.orders-heading {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+.orders-eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.orders-heading h1 {
+  font-size: 42px;
+  margin: 0 0 10px;
+}
+
+.orders-heading p {
+  margin: 0;
+  font-size: 16px;
+  opacity: 0.7;
+}
+
+.orders-list {
+  max-width: 950px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.order-card {
+  padding: 25px;
+  border-radius: 16px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  background: var(--card-bg, #ffffff);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.07);
+}
+
+.order-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.order-label {
+  display: block;
+  font-size: 13px;
+  opacity: 0.6;
+  margin-bottom: 5px;
+}
+
+.order-card-top h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.order-status {
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.order-status.pending {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.order-status.completed {
+  background: #d1e7dd;
+  color: #0f5132;
+}
+
+.order-status.cancelled {
+  background: #f8d7da;
+  color: #842029;
+}
+
+.order-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding: 25px 0;
+}
+
+.order-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.order-detail span {
+  font-size: 13px;
+  opacity: 0.6;
+}
+
+.order-detail strong {
+  font-size: 16px;
+}
+
+.order-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.order-card-bottom span {
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+.order-card-bottom button,
+.orders-empty button {
+  border: none;
+  padding: 11px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  background: #111;
+  color: white;
+}
+
+.order-card-bottom button:hover,
+.orders-empty button:hover {
+  opacity: 0.85;
+}
+
+.orders-message {
+  text-align: center;
+  padding: 60px 20px;
+  font-size: 18px;
+}
+
+.orders-empty {
+  max-width: 500px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.orders-empty-icon {
+  font-size: 55px;
+  margin-bottom: 15px;
+}
+
+.orders-empty h2 {
+  margin-bottom: 10px;
+}
+
+.orders-empty p {
+  opacity: 0.7;
+  margin-bottom: 25px;
+}

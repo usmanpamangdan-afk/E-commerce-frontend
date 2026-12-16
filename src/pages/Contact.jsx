@@ -3,6 +3,7 @@ import Header from "../components/Header";
 import { FaWhatsapp } from "react-icons/fa";
 import "./Contact.css";
 import Footer from "../components/Footer";
+import toast from "react-hot-toast";
 
 export default function Contact() {
   const [form, setForm] = useState({
@@ -138,14 +139,10 @@ export default function Contact() {
             </button>
 
             {status === "sent" && (
-              <p className="form-status success">
-                Thanks! Your message was sent.
-              </p>
+              toast.success("Thanks! Your message was sent.")
             )}
             {status === "error" && (
-              <p className="form-status error">
-                Something went wrong. Please try again.
-              </p>
+              toast.error("Something went wrong. Please try again.")
             )}
           </form>
         </div>

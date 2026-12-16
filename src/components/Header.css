@@ -1,24 +1,23 @@
+/* =========================
+   HEADER
+========================= */
 
 .store-header {
   width: 100%;
-  height: 72px;
+  height: 105px;
 
   display: flex;
   align-items: center;
-  justify-content: space-between;
 
-  padding: 0 50px;
+  background: #ffffff;
 
-  background: white;
-
-  border-bottom: 1px solid #e5e7eb;
-
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid #eeeeee;
 
   box-sizing: border-box;
 
-  position: sticky;
-  top: 0;
+  padding: 0 9%;
+
+  position: relative;
   z-index: 1000;
 }
 
@@ -31,29 +30,16 @@
   display: flex;
   align-items: center;
 
-  gap: 8px;
+  flex-shrink: 0;
 
   text-decoration: none;
-
-  font-size: 25px;
-  font-weight: 700;
-
-  color: #2874f0;
-
-  white-space: no   wrap;
-
-  transition: 0.3s;
-
-  display:inline-block;
-  height: 70px;
-  width: 70px;
-  background-image: url("../medias/logo.png");
-
 }
 
+.store-logo img {
+  width: 115px;
+  height: auto;
 
-.store-logo:hover {
-  transform: scale(1.03);
+  display: block;
 }
 
 
@@ -65,373 +51,212 @@
   display: flex;
   align-items: center;
 
-  gap: 55px;
+  justify-content: center;
+
+  gap: 38px;
+
+  flex: 1;
+
+  margin-left: 90px;
 }
 
-
-/* =========================
-   NAVIGATION LINKS
-========================= */
 
 .nav-link {
   position: relative;
 
   text-decoration: none;
 
-  color: #333;
+  color: #444444;
 
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 18px;
+
+  font-weight: 400;
+
+  white-space: nowrap;
 
   padding: 8px 0;
 
-  transition: color 0.3s ease;
+  transition:
+    color 0.25s ease;
 }
 
 
-/* HOVER */
+/* Hover */
 
 .nav-link:hover {
-  color: #2874f0;
+  color: #222222;
 }
 
 
-/* UNDERLINE HOVER EFFECT */
+/* Active link */
 
-.nav-link::after {
+.nav-link.active {
+  color: #333333;
+}
+
+
+/* Active underline */
+
+.nav-link.active::after {
   content: "";
 
   position: absolute;
 
   left: 0;
+  right: 0;
+
   bottom: 0;
 
-  width: 0;
   height: 2px;
 
-  background: #2874f0;
+  background: #333333;
 
-  transition: width 0.3s ease;
-}
-
-.nav-link:hover::after {
-  width: 100%;
-}
-.nav-link.active {
-  color: #2874f0;
-}
-
-.nav-link.active::after {
-  width: 100%;
+  border-radius: 2px;
 }
 
 
-/* =========================================
-   HEADER RIGHT SIDE
-========================================= */
+/* =========================
+   RIGHT SIDE
+========================= */
 
 .header-actions {
   display: flex;
 
   align-items: center;
 
-  gap: 22px;
+  gap: 25px;
 
-  margin-left: auto;
+  margin-left: 45px;
+
+  flex-shrink: 0;
 }
 
 
-/* =========================================
-   HEADER ICON
-========================================= */
+/* =========================
+   ICON BUTTON
+========================= */
 
 .header-icon {
-  width: 38px;
-  height: 38px;
+  width: 27px;
+  height: 27px;
+
+  padding: 0;
 
   display: flex;
-
   align-items: center;
   justify-content: center;
 
-  color: #374151;
+  border: none;
 
-  text-decoration: none;
+  background: transparent;
 
-  border-radius: 50%;
+  color: #3f464d;
+
+  cursor: pointer;
 
   transition:
     color 0.25s ease,
-    background 0.25s ease,
-    transform 0.2s ease;
+    transform 0.25s ease;
 }
 
-.header-icon:hover {
-  color: #8b1e1e;
 
-  background: #f7eeee;
+.header-icon svg {
+  width: 26px;
+  height: 26px;
+
+  stroke-width: 1.8;
+}
+
+
+.header-icon:hover {
+  color: #111111;
 
   transform: translateY(-1px);
 }
 
 
-/* =========================================
-   CART ICON
-========================================= */
+/* =========================
+   TABLET
+========================= */
 
+@media (max-width: 1100px) {
+
+  .store-header {
+    padding: 0 5%;
+  }
+
+  .store-nav {
+    gap: 25px;
+
+    margin-left: 45px;
+  }
+
+  .nav-link {
+    font-size: 16px;
+  }
+
+  .header-actions {
+    gap: 18px;
+
+    margin-left: 25px;
+  }
+
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 850px) {
+
+  .store-header {
+    height: 85px;
+
+    padding: 0 25px;
+  }
+
+  .store-logo img {
+    width: 95px;
+  }
+
+  .store-nav {
+    display: none;
+  }
+
+  .header-actions {
+    margin-left: auto;
+
+    gap: 20px;
+  }
+
+}
+/* CART COUNT BADGE */
 .cart-icon {
   position: relative;
 }
 
-
-/* Small cart indicator */
-
-.cart-icon::after {
-  content: "";
-
+.cart-count {
   position: absolute;
+  top: -5px;
+  right: -7px;
 
-  width: 7px;
-  height: 7px;
+  min-width: 18px;
+  height: 18px;
 
-  top: 5px;
-  right: 5px;
-
-  border-radius: 50%;
-
-  background: #8b1e1e;
-
-  border: 2px solid white;
-}
-
-
-/* =========================================
-   DARK MODE
-========================================= */
-
-body.dark-theme .header-icon {
-  color: #eeeeee;
-}
-
-body.dark-theme .header-icon:hover {
-  color: #ffad96;
-
-  background: #292929;
-}
-
-body.dark-theme .cart-icon::after {
-  border-color: #121212;
-
-  background: #ffad96;
-}
-
-```css
-/* =========================================
-   SEARCH ICON BUTTON
-========================================= */
-
-.search-icon {
-  border: none;
-
-  background: transparent;
-
-  cursor: pointer;
-
-  font-family: inherit;
-}
-
-
-/* =========================================
-   PROFILE MENU
-========================================= */
-
-.profile-menu {
-  position: relative;
-}
-
-
-/* =========================================
-   PROFILE ACTIVE
-========================================= */
-
-.profile-icon {
-  border: none;
-
-  background: transparent;
-
-  cursor: pointer;
-
-  font-family: inherit;
-}
-
-.profile-active {
-  color: #ffffff;
-
-  background: #d8ae2c;
-
-  border-radius: 50%;
-}
-
-
-/* =========================================
-   PROFILE DROPDOWN
-========================================= */
-
-.profile-dropdown {
-  position: absolute;
-
-  top: calc(100% + 12px);
-
-  right: -10px;
-
-  width: 220px;
-
-  background: #ffffff;
-
-  border-radius: 14px;
-
-  overflow: hidden;
-
-  box-shadow:
-    0 10px 30px rgba(0, 0, 0, 0.14);
-
-  border: 1px solid #eeeeee;
-
-  z-index: 1000;
-
-  animation: profileDrop 0.18s ease;
-}
-
-
-/* Small arrow */
-
-.profile-dropdown::before {
-  content: "";
-
-  position: absolute;
-
-  top: -7px;
-
-  right: 20px;
-
-  width: 14px;
-  height: 14px;
-
-  background: #ffffff;
-
-  border-left: 1px solid #eeeeee;
-
-  border-top: 1px solid #eeeeee;
-
-  transform: rotate(45deg);
-}
-
-
-/* =========================================
-   DROPDOWN BUTTONS
-========================================= */
-
-.profile-dropdown button {
-  width: 100%;
+  padding: 0 5px;
 
   display: flex;
-
   align-items: center;
+  justify-content: center;
 
-  gap: 12px;
+  background: #e53935;
+  color: white;
 
-  padding: 17px 20px;
+  border-radius: 50%;
 
-  border: none;
+  font-size: 11px;
+  font-weight: 700;
 
-  border-bottom: 1px solid #eeeeee;
-
-  background: transparent;
-
-  color: #555555;
-
-  font-family: inherit;
-
-  font-size: 16px;
-
-  text-align: left;
-
-  cursor: pointer;
-
-  transition:
-    background 0.2s ease,
-    color 0.2s ease,
-    padding-left 0.2s ease;
+  line-height: 1;
 }
-
-.profile-dropdown button:last-child {
-  border-bottom: none;
-}
-
-.profile-dropdown button:hover {
-  background: #faf5f2;
-
-  color: #8b1e1e;
-
-  padding-left: 24px;
-}
-
-.profile-dropdown button span {
-  width: 22px;
-
-  text-align: center;
-
-  font-size: 17px;
-}
-
-
-/* =========================================
-   ANIMATION
-========================================= */
-
-@keyframes profileDrop {
-  from {
-    opacity: 0;
-
-    transform: translateY(-7px);
-  }
-
-  to {
-    opacity: 1;
-
-    transform: translateY(0);
-  }
-}
-
-
-/* =========================================
-   DARK MODE
-========================================= */
-
-body.dark-theme .profile-dropdown {
-  background: #1e1e1e;
-
-  border-color: #333333;
-
-  box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.4);
-}
-
-body.dark-theme .profile-dropdown::before {
-  background: #1e1e1e;
-
-  border-color: #333333;
-}
-
-body.dark-theme .profile-dropdown button {
-  color: #eeeeee;
-
-  border-bottom-color: #333333;
-}
-
-body.dark-theme .profile-dropdown button:hover {
-  background: #292929;
-
-  color: #ffad96;
-}
-

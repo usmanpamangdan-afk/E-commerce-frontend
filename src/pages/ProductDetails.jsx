@@ -5,6 +5,8 @@ import Header from "../components/Header";
 import api from "../api";
 import "./ProductDetails.css";
 import Footer from "../components/Footer";
+import toast from "react-hot-toast";
+
 
 const BASE_URL =
   import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
@@ -101,7 +103,7 @@ export default function ProductDetails() {
       );
 
       if (!productVariant) {
-        alert("This product has no variant available.");
+        toast.error("This product has no variant available.");
         return;
       }
 
@@ -128,7 +130,7 @@ export default function ProductDetails() {
           }
         );
 
-        alert("Product quantity increased in cart!");
+        toast.success("Product quantity increased in cart!");
         return;
       }
 
@@ -139,7 +141,7 @@ export default function ProductDetails() {
         quantity: quantity,
       });
 
-      alert("Product added to cart!");
+      toast.success("Product added to cart successfully!");
 
     } catch (error) {
       console.log(
@@ -147,7 +149,7 @@ export default function ProductDetails() {
         error.response?.data
       );
 
-      alert(
+      toast.error(
         error.response?.data?.detail ||
         "Could not add product to cart."
       );

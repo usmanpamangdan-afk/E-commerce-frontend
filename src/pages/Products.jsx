@@ -1,10 +1,11 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import api from "../api";
 import "./Products.css";
 import Footer from "../components/Footer";
+import toast from "react-hot-toast";
+import { useCart } from "../context/CartContext";
 
 const BASE_URL =
   import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
@@ -18,6 +19,8 @@ const MAX_PRICE = 100000;
 export default function Products() {
   const navigate = useNavigate();
 
+  const { loadCartCount } = useCart();
+
   const [products, setProducts] = useState([]);
   const [productImages, setProductImages] = useState([]);
   const [ratings, setRatings] = useState([]);
@@ -30,11 +33,6 @@ export default function Products() {
   const [maxPrice, setMaxPrice] = useState(MAX_PRICE);
   const [ordering, setOrdering] = useState("");
 
-  // PAGINATION
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-
   // LOAD CATEGORIES
   useEffect(() => {
     api
@@ -43,7 +41,10 @@ export default function Products() {
         setCategories(res.data.results ?? res.data);
       })
       .catch((err) => {
-        console.log("Category error:", err.response?.data);
+        console.log(
+          "Category error:",
+          err.response?.data
+        );
       });
   }, []);
 
@@ -51,7 +52,6 @@ export default function Products() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setMaxPrice(priceInput);
-      setCurrentPage(1);
     }, 400);
 
     return () => clearTimeout(timer);
@@ -62,8 +62,6 @@ export default function Products() {
     const loadData = async () => {
       try {
         const params = new URLSearchParams();
-
-        params.set("page", currentPage);
 
         if (search) {
           params.set("search", search);
@@ -88,16 +86,9 @@ export default function Products() {
             api.get("/product-ratings/"),
           ]);
 
+        // Backend now returns products directly
         setProducts(
           productRes.data.results ?? productRes.data
-        );
-
-        setTotalPages(
-          productRes.data.total_pages ?? 1
-        );
-
-        setTotalCount(
-          productRes.data.count ?? 0
         );
 
         setProductImages(
@@ -107,6 +98,7 @@ export default function Products() {
         setRatings(
           ratingRes.data.results ?? ratingRes.data
         );
+
       } catch (err) {
         console.log(
           "Products API error:",
@@ -117,7 +109,6 @@ export default function Products() {
 
     loadData();
   }, [
-    currentPage,
     search,
     selectedCategories,
     maxPrice,
@@ -126,8 +117,6 @@ export default function Products() {
 
   // CATEGORY FILTER
   const toggleCategory = (id) => {
-    setCurrentPage(1);
-
     setSelectedCategories((prev) =>
       prev.includes(id)
         ? prev.filter((c) => c !== id)
@@ -142,13 +131,11 @@ export default function Products() {
     setMaxPrice(MAX_PRICE);
     setOrdering("");
     setSearch("");
-    setCurrentPage(1);
   };
 
   // SEARCH
   const handleSearch = (e) => {
     setSearch(e.target.value);
-    setCurrentPage(1);
   };
 
   // ADD TO CART
@@ -176,13 +163,18 @@ export default function Products() {
 
       let cart;
 
-      if (Array.isArray(carts) && carts.length > 0) {
+      if (
+        Array.isArray(carts) &&
+        carts.length > 0
+      ) {
         cart = carts[0];
+
       } else if (
         carts &&
         !Array.isArray(carts)
       ) {
         cart = carts;
+
       } else {
         const newCartResponse =
           await api.post("/carts/");
@@ -204,9 +196,10 @@ export default function Products() {
       );
 
       if (!productVariant) {
-        alert(
+        toast.error(
           "This product has no variant available."
         );
+
         return;
       }
 
@@ -234,7 +227,10 @@ export default function Products() {
           }
         );
 
-        alert(
+        // UPDATE HEADER CART COUNT
+        await loadCartCount();
+
+        toast.success(
           `${product.name} quantity increased in cart!`
         );
 
@@ -248,9 +244,13 @@ export default function Products() {
         quantity: 1,
       });
 
-      alert(
-        `${product.name} added to cart!`
+      // UPDATE HEADER CART COUNT
+      await loadCartCount();
+
+      toast.success(
+        `${product.name} added to cart successfully!`
       );
+
     } catch (err) {
       console.log(
         "Add to cart error:",
@@ -270,7 +270,7 @@ export default function Products() {
         return;
       }
 
-      alert(
+      toast.error(
         err.response?.data?.detail ||
         "Could not add product to cart."
       );
@@ -285,6 +285,7 @@ export default function Products() {
       {/* PAGE HEADER */}
       <section className="products-page">
         <div className="products-heading-content">
+
           <p className="products-eyebrow">
             E-SHOP COLLECTION
           </p>
@@ -295,6 +296,7 @@ export default function Products() {
             Discover the best electronics at great
             prices
           </h2>
+
         </div>
       </section>
 
@@ -313,6 +315,7 @@ export default function Products() {
             <h3>Category</h3>
 
             <label className="filter-option">
+
               <input
                 type="checkbox"
                 checked={
@@ -320,18 +323,20 @@ export default function Products() {
                 }
                 onChange={() => {
                   setSelectedCategories([]);
-                  setCurrentPage(1);
                 }}
               />
 
               <span>All Categories</span>
+
             </label>
 
             {categories.map((cat) => (
+
               <label
                 key={cat.id}
                 className="filter-option"
               >
+
                 <input
                   type="checkbox"
                   checked={selectedCategories.includes(
@@ -343,7 +348,9 @@ export default function Products() {
                 />
 
                 <span>{cat.name}</span>
+
               </label>
+
             ))}
 
           </div>
@@ -368,11 +375,15 @@ export default function Products() {
             />
 
             <div className="price-labels">
-              <span>₹{MIN_PRICE}</span>
+
+              <span>
+                ₹{MIN_PRICE}
+              </span>
 
               <span>
                 Up to ₹{priceInput}
               </span>
+
             </div>
 
           </div>
@@ -393,14 +404,24 @@ export default function Products() {
           <div className="products-toolbar">
 
             <div className="products-count">
-              <strong>{totalCount}</strong>
-              <span>products found</span>
+
+              <strong>
+                {products.length}
+              </strong>
+
+              <span>
+                products found
+              </span>
+
             </div>
 
             <div className="toolbar-actions">
 
               <div className="search-wrapper">
-                <span>⌕</span>
+
+                <span>
+                  ⌕
+                </span>
 
                 <input
                   type="text"
@@ -409,15 +430,16 @@ export default function Products() {
                   value={search}
                   onChange={handleSearch}
                 />
+
               </div>
 
               <select
                 value={ordering}
                 onChange={(e) => {
                   setOrdering(e.target.value);
-                  setCurrentPage(1);
                 }}
               >
+
                 <option value="">
                   Featured
                 </option>
@@ -437,6 +459,7 @@ export default function Products() {
                 <option value="-name">
                   Name: Z to A
                 </option>
+
               </select>
 
             </div>
@@ -493,15 +516,19 @@ export default function Products() {
                     <div className="product-image-wrapper">
 
                       {image ? (
+
                         <img
                           src={imageUrl(image.image)}
                           alt={product.name}
                           className="product-image"
                         />
+
                       ) : (
+
                         <div className="product-image no-image">
                           No Image
                         </div>
+
                       )}
 
                     </div>
@@ -517,11 +544,13 @@ export default function Products() {
                       ></span>
 
                       <span className="rating-text">
+
                         {reviewCount > 0
                           ? `${average.toFixed(
                               1
                             )} (${reviewCount})`
                           : "No reviews"}
+
                       </span>
 
                     </div>
@@ -550,39 +579,6 @@ export default function Products() {
                 );
               })
             )}
-
-          </div>
-
-          {/* PAGINATION */}
-          <div className="pagination">
-
-            <button
-              onClick={() =>
-                setCurrentPage(
-                  currentPage - 1
-                )
-              }
-              disabled={currentPage === 1}
-            >
-              ← Previous
-            </button>
-
-            <span>
-              Page {currentPage} of {totalPages}
-            </span>
-
-            <button
-              onClick={() =>
-                setCurrentPage(
-                  currentPage + 1
-                )
-              }
-              disabled={
-                currentPage === totalPages
-              }
-            >
-              Next →
-            </button>
 
           </div>
 

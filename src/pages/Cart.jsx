@@ -639,13 +639,10 @@ export default function Cart() {
               <button
                 className="checkout-button"
                 onClick={() =>
-                  alert(
-                    "Checkout page will be added next."
-                  )
+                  navigate("/checkout")
                 }
               >
                 Proceed to Checkout
-                <span>→</span>
               </button>
 
               <div className="secure-checkout">
