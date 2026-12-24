@@ -698,3 +698,127 @@
   }
 
 }
+
+
+/* =========================================
+   PAYMENT METHOD
+========================================= */
+
+.payment-method-section {
+  margin-top: 24px;
+}
+
+.payment-method-section h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.payment-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 14px;
+
+  margin-bottom: 10px;
+
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+
+  background: #ffffff;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.payment-option:hover {
+  border-color: #8b1e1e;
+}
+
+.payment-option.selected {
+  border-color: #8b1e1e;
+
+  background: #fff8f5;
+
+  box-shadow:
+    0 4px 12px rgba(139, 30, 30, 0.08);
+}
+
+.payment-option input {
+  width: 18px;
+  height: 18px;
+
+  margin: 0;
+
+  cursor: pointer;
+
+  accent-color: #8b1e1e;
+}
+
+.payment-option-content {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 4px;
+}
+
+.payment-option-content strong {
+  font-size: 14px;
+
+  color: #333;
+}
+
+.payment-option-content span {
+  font-size: 12px;
+
+  color: #777;
+}
+
+
+/* =========================================
+   RAZORPAY PROCESSING
+========================================= */
+
+.place-order-button:disabled {
+  opacity: 0.65;
+
+  cursor: not-allowed;
+
+  transform: none;
+}
+
+
+/* =========================================
+   DARK MODE
+========================================= */
+
+body.dark-theme .payment-option {
+  background: #1b1b1b;
+
+  border-color: #333;
+
+  color: #ffffff;
+}
+
+body.dark-theme .payment-option.selected {
+  background: #241817;
+
+  border-color: #ff8f75;
+}
+
+body.dark-theme .payment-option-content strong {
+  color: #ffffff;
+}
+
+body.dark-theme .payment-option-content span {
+  color: #aaaaaa;
+}

@@ -1,14 +1,17 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import api from "../api";
+
 import "./Checkout.css";
+
 import toast from "react-hot-toast";
 
 const BASE_URL =
-  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+  import.meta.env.VITE_API_URL ||
+  "http://127.0.0.1:8000";
 
 const imageUrl = (path) =>
   path?.startsWith("http")
@@ -18,46 +21,70 @@ const imageUrl = (path) =>
 export default function Checkout() {
   const navigate = useNavigate();
 
+  /* ==========================================
+     ADDRESS
+  ========================================== */
+
   const [addresses, setAddresses] = useState([]);
-  const [selectedAddress, setSelectedAddress] = useState("");
+
+  const [selectedAddress, setSelectedAddress] =
+    useState("");
+
+  /* ==========================================
+     CART
+  ========================================== */
 
   const [cartItems, setCartItems] = useState([]);
 
+  /* ==========================================
+     PAYMENT
+  ========================================== */
+
+  const [paymentMethod, setPaymentMethod] =
+    useState("COD");
+
+  /* ==========================================
+     UI STATE
+  ========================================== */
+
   const [loading, setLoading] = useState(true);
-  const [savingAddress, setSavingAddress] = useState(false);
-  const [placingOrder, setPlacingOrder] = useState(false);
+
+  const [savingAddress, setSavingAddress] =
+    useState(false);
+
+  const [placingOrder, setPlacingOrder] =
+    useState(false);
 
   const [error, setError] = useState("");
+
   const [success, setSuccess] = useState("");
 
-  /*
-   * ============================
-   * ADDRESS FORM
-   * ============================
-   */
+  /* ==========================================
+     ADDRESS FORM
+  ========================================== */
 
-  const [addressForm, setAddressForm] = useState({
-    full_name: "",
-    phone: "",
-    address_line: "",
-    city: "",
-    state: "",
-    pincode: "",
-    country: "India",
-  });
+  const [addressForm, setAddressForm] =
+    useState({
+      full_name: "",
+      phone: "",
+      address_line: "",
+      city: "",
+      state: "",
+      pincode: "",
+      country: "India",
+    });
 
-  /*
-   * ============================
-   * LOAD CHECKOUT
-   * ============================
-   */
+  /* ==========================================
+     LOAD CHECKOUT
+  ========================================== */
 
   useEffect(() => {
     loadCheckout();
   }, []);
 
   const loadCheckout = async () => {
-    const accessToken = sessionStorage.getItem("access");
+    const accessToken =
+      sessionStorage.getItem("access");
 
     if (!accessToken) {
       navigate("/login");
@@ -65,11 +92,9 @@ export default function Checkout() {
     }
 
     try {
-      /*
-       * ============================
-       * GET ADDRESSES
-       * ============================
-       */
+      /* ======================================
+         GET ADDRESSES
+      ====================================== */
 
       const addressResponse =
         await api.get("/addresses/");
@@ -78,15 +103,12 @@ export default function Checkout() {
         addressResponse.data.results ??
         addressResponse.data;
 
-      const addressList = Array.isArray(addressData)
-        ? addressData
-        : [];
+      const addressList =
+        Array.isArray(addressData)
+          ? addressData
+          : [];
 
       setAddresses(addressList);
-
-      /*
-       * Select first address
-       */
 
       if (addressList.length > 0) {
         setSelectedAddress(
@@ -94,11 +116,9 @@ export default function Checkout() {
         );
       }
 
-      /*
-       * ============================
-       * GET CART
-       * ============================
-       */
+      /* ======================================
+         GET CART
+      ====================================== */
 
       const cartResponse =
         await api.get("/carts/");
@@ -107,9 +127,10 @@ export default function Checkout() {
         cartResponse.data.results ??
         cartResponse.data;
 
-      const cart = Array.isArray(cartData)
-        ? cartData[0]
-        : cartData;
+      const cart =
+        Array.isArray(cartData)
+          ? cartData[0]
+          : cartData;
 
       if (!cart) {
         setCartItems([]);
@@ -117,11 +138,9 @@ export default function Checkout() {
         return;
       }
 
-      /*
-       * ============================
-       * GET CART ITEMS
-       * ============================
-       */
+      /* ======================================
+         GET CART ITEMS
+      ====================================== */
 
       const cartItemsResponse =
         await api.get("/cart-items/");
@@ -130,11 +149,13 @@ export default function Checkout() {
         cartItemsResponse.data.results ??
         cartItemsResponse.data;
 
-      const userCartItems = Array.isArray(items)
-        ? items.filter(
-            (item) => item.cart === cart.id
-          )
-        : [];
+      const userCartItems =
+        Array.isArray(items)
+          ? items.filter(
+              (item) =>
+                item.cart === cart.id
+            )
+          : [];
 
       if (userCartItems.length === 0) {
         setCartItems([]);
@@ -142,45 +163,45 @@ export default function Checkout() {
         return;
       }
 
-      /*
-       * ============================
-       * GET VARIANTS
-       * ============================
-       */
+      /* ======================================
+         GET VARIANTS
+      ====================================== */
 
       const variantResponse =
-        await api.get("/product-variants/");
+        await api.get(
+          "/product-variants/"
+        );
 
       const variants =
         variantResponse.data.results ??
         variantResponse.data;
 
-      /*
-       * ============================
-       * GET IMAGES
-       * ============================
-       */
+      /* ======================================
+         GET IMAGES
+      ====================================== */
 
       const imageResponse =
-        await api.get("/product-images/");
+        await api.get(
+          "/product-images/"
+        );
 
       const images =
         imageResponse.data.results ??
         imageResponse.data;
 
-      /*
-       * ============================
-       * GET PRODUCTS
-       * ============================
-       */
+      /* ======================================
+         GET PRODUCTS
+      ====================================== */
 
       const productIds = [
         ...new Set(
           userCartItems
             .map((item) => {
-              const variant = variants.find(
-                (v) => v.id === item.variant
-              );
+              const variant =
+                variants.find(
+                  (v) =>
+                    v.id === item.variant
+                );
 
               return variant?.product;
             })
@@ -190,40 +211,48 @@ export default function Checkout() {
 
       const productResponses =
         await Promise.all(
-          productIds.map((productId) =>
-            api.get(`/products/${productId}/`)
+          productIds.map(
+            (productId) =>
+              api.get(
+                `/products/${productId}/`
+              )
           )
         );
 
       const products =
         productResponses.map(
-          (response) => response.data
+          (response) =>
+            response.data
         );
 
-      /*
-       * ============================
-       * COMBINE CART DATA
-       * ============================
-       */
+      /* ======================================
+         COMBINE CART DATA
+      ====================================== */
 
       const completeItems =
         userCartItems.map((item) => {
-          const variant = variants.find(
-            (v) => v.id === item.variant
-          );
+          const variant =
+            variants.find(
+              (v) =>
+                v.id === item.variant
+            );
 
-          const product = variant
-            ? products.find(
-                (p) => p.id === variant.product
-              )
-            : null;
+          const product =
+            variant
+              ? products.find(
+                  (p) =>
+                    p.id === variant.product
+                )
+              : null;
 
-          const productImage = product
-            ? images.find(
-                (img) =>
-                  img.product === product.id
-              )
-            : null;
+          const productImage =
+            product
+              ? images.find(
+                  (img) =>
+                    img.product ===
+                    product.id
+                )
+              : null;
 
           return {
             ...item,
@@ -233,7 +262,9 @@ export default function Checkout() {
           };
         });
 
-      setCartItems(completeItems);
+      setCartItems(
+        completeItems
+      );
 
     } catch (error) {
       console.log(
@@ -241,237 +272,595 @@ export default function Checkout() {
         error.response?.data
       );
 
-      if (error.response?.status === 401) {
-        sessionStorage.removeItem("access");
-        sessionStorage.removeItem("refresh");
+      if (
+        error.response?.status === 401
+      ) {
+        sessionStorage.removeItem(
+          "access"
+        );
+
+        sessionStorage.removeItem(
+          "refresh"
+        );
 
         navigate("/login");
+
         return;
       }
 
       toast.error(
         "Could not load checkout information."
       );
+
     } finally {
       setLoading(false);
     }
   };
 
-  /*
-   * ============================
-   * FORM CHANGE
-   * ============================
-   */
+  /* ==========================================
+     ADDRESS FORM CHANGE
+  ========================================== */
 
-  const handleAddressChange = (event) => {
-    const { name, value } = event.target;
+  const handleAddressChange =
+    (event) => {
+      const {
+        name,
+        value,
+      } = event.target;
 
-    setAddressForm((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
-  };
-
-  /*
-   * ============================
-   * SAVE NEW ADDRESS
-   * ============================
-   */
-
-  const saveAddress = async (event) => {
-    event.preventDefault();
-
-    setError("");
-    setSuccess("");
-
-    /*
-     * Basic validation
-     */
-
-    if (
-      !addressForm.full_name ||
-      !addressForm.phone ||
-      !addressForm.address_line ||
-      !addressForm.city ||
-      !addressForm.state ||
-      !addressForm.pincode ||
-      !addressForm.country
-    ) {
-      setError(
-        "Please fill in all address fields."
+      setAddressForm(
+        (previous) => ({
+          ...previous,
+          [name]: value,
+        })
       );
-      return;
-    }
+    };
 
-    try {
-      setSavingAddress(true);
+  /* ==========================================
+     SAVE ADDRESS
+  ========================================== */
 
-      const response = await api.post(
-        "/addresses/",
-        addressForm
-      );
+  const saveAddress =
+    async (event) => {
+      event.preventDefault();
 
-      const newAddress = response.data;
+      setError("");
+      setSuccess("");
 
-      /*
-       * Add new address to the list
-       */
+      if (
+        !addressForm.full_name ||
+        !addressForm.phone ||
+        !addressForm.address_line ||
+        !addressForm.city ||
+        !addressForm.state ||
+        !addressForm.pincode ||
+        !addressForm.country
+      ) {
+        setError(
+          "Please fill in all address fields."
+        );
 
-      setAddresses((previous) => [
-        ...previous,
-        newAddress,
-      ]);
+        return;
+      }
 
-      /*
-       * Automatically select new address
-       */
+      try {
+        setSavingAddress(true);
 
-      setSelectedAddress(
-        String(newAddress.id)
-      );
+        const response =
+          await api.post(
+            "/addresses/",
+            addressForm
+          );
 
-      setSuccess(
-        "Address saved successfully."
-      );
+        const newAddress =
+          response.data;
 
-      /*
-       * Clear form
-       */
+        setAddresses(
+          (previous) => [
+            ...previous,
+            newAddress,
+          ]
+        );
 
-      setAddressForm({
-        full_name: "",
-        phone: "",
-        address_line: "",
-        city: "",
-        state: "",
-        pincode: "",
-        country: "India",
-      });
+        setSelectedAddress(
+          String(newAddress.id)
+        );
 
-    } catch (error) {
-      console.log(
-        "Save address error:",
-        error.response?.data
-      );
+        setSuccess(
+          "Address saved successfully."
+        );
 
-      setError(
-        error.response?.data?.detail ||
-        "Could not save address."
-      );
-    } finally {
-      setSavingAddress(false);
-    }
-  };
+        setAddressForm({
+          full_name: "",
+          phone: "",
+          address_line: "",
+          city: "",
+          state: "",
+          pincode: "",
+          country: "India",
+        });
 
-  /*
-   * ============================
-   * TOTALS
-   * ============================
-   */
+      } catch (error) {
+        console.log(
+          "Save address error:",
+          error.response?.data
+        );
 
-  const subtotal = cartItems.reduce(
-    (total, item) => {
-      const price = Number(
-        item.product?.price || 0
-      );
+        setError(
+          error.response?.data?.detail ||
+          "Could not save address."
+        );
 
-      return (
-        total +
-        price * Number(item.quantity)
-      );
-    },
-    0
-  );
+      } finally {
+        setSavingAddress(false);
+      }
+    };
 
-  const FREE_SHIPPING_LIMIT = 500;
-  const SHIPPING_CHARGE = 50;
+  /* ==========================================
+     TOTALS
+  ========================================== */
 
-  const shipping =
-    subtotal >= FREE_SHIPPING_LIMIT
-      ? 0
-      : SHIPPING_CHARGE;
+  const subtotal =
+    cartItems.reduce(
+      (total, item) => {
+        const price =
+          Number(
+            item.product?.price || 0
+          );
 
-  const total = subtotal + shipping;
-
-  const remainingForFreeShipping =
-    Math.max(
-      FREE_SHIPPING_LIMIT - subtotal,
+        return (
+          total +
+          price *
+            Number(item.quantity)
+        );
+      },
       0
     );
 
-  const formatPrice = (price) =>
-    Number(price).toLocaleString("en-IN", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-
   /*
-   * ============================
-   * PLACE ORDER
-   * ============================
+   * FREE SHIPPING ON ALL ORDERS
    */
 
-  const placeOrder = async () => {
-    setError("");
-    setSuccess("");
+  const shipping = 0;
 
-    if (!selectedAddress) {
-      setError(
-        "Please select an address to proceed."
-      );
-      return;
-    }
+  const total =
+    subtotal + shipping;
 
-    if (cartItems.length === 0) {
-      setError("Your cart is empty.");
-      return;
-    }
-
-    try {
-      setPlacingOrder(true);
-
-      const response = await api.post(
-        "/orders/",
+  const formatPrice =
+    (price) =>
+      Number(price).toLocaleString(
+        "en-IN",
         {
-          address_id: Number(selectedAddress),
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
         }
       );
 
+  /* ==========================================
+     LOAD RAZORPAY SCRIPT
+  ========================================== */
+
+  const loadRazorpayScript =
+    () => {
+      return new Promise(
+        (resolve) => {
+          if (window.Razorpay) {
+            resolve(true);
+            return;
+          }
+
+          const existingScript =
+            document.querySelector(
+              'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+            );
+
+          if (existingScript) {
+            existingScript.onload =
+              () => resolve(true);
+
+            existingScript.onerror =
+              () => resolve(false);
+
+            return;
+          }
+
+          const script =
+            document.createElement(
+              "script"
+            );
+
+          script.src =
+            "https://checkout.razorpay.com/v1/checkout.js";
+
+          script.onload =
+            () => {
+              resolve(true);
+            };
+
+          script.onerror =
+            () => {
+              resolve(false);
+            };
+
+          document.body.appendChild(
+            script
+          );
+        }
+      );
+    };
+
+  /* ==========================================
+     START RAZORPAY PAYMENT
+  ========================================== */
+
+  const startRazorpayPayment =
+    async (orderResponse) => {
+      const localOrder =
+        orderResponse.order;
+
+      const localPayment =
+        orderResponse.payment;
+
+      if (!localOrder) {
+        throw new Error(
+          "Order information was not returned."
+        );
+      }
+
+      if (!localPayment) {
+        throw new Error(
+          "Payment information was not returned."
+        );
+      }
+
+      /* ======================================
+         LOAD RAZORPAY
+      ====================================== */
+
+      const razorpayLoaded =
+        await loadRazorpayScript();
+
+      if (!razorpayLoaded) {
+        throw new Error(
+          "Razorpay Checkout could not be loaded."
+        );
+      }
+
+      /* ======================================
+         CREATE RAZORPAY ORDER
+      ====================================== */
+
+      const razorpayResponse =
+        await api.post(
+          "/payments/create-razorpay-order/",
+          {
+            order_id:
+              localOrder.id,
+          }
+        );
+
+      const razorpayData =
+        razorpayResponse.data;
+
       console.log(
-        "Order created:",
-        response.data
+        "Razorpay order created:",
+        razorpayData
       );
 
-      /*
-       * For now show successful order
-       */
+      /* ======================================
+         GET SELECTED ADDRESS
+      ====================================== */
 
-      toast.success(
-        `Order placed successfully!\n\nOrder ID: ${response.data.id}\nTotal: ₹${response.data.total_amount}`
+      const selectedAddressData =
+        addresses.find(
+          (address) =>
+            String(address.id) ===
+            String(selectedAddress)
+        );
+
+      /* ======================================
+         RAZORPAY CHECKOUT OPTIONS
+      ====================================== */
+
+      const options = {
+        key:
+          razorpayData.razorpay_key_id,
+
+        amount:
+          razorpayData.amount,
+
+        currency:
+          razorpayData.currency,
+
+        name:
+          "SpeeDine",
+
+        description:
+          `Payment for Order #${localOrder.id}`,
+
+        order_id:
+          razorpayData.razorpay_order_id,
+
+        prefill: {
+          name:
+            selectedAddressData
+              ?.full_name || "",
+
+          contact:
+            selectedAddressData
+              ?.phone || "",
+        },
+
+        notes: {
+          local_order_id:
+            String(localOrder.id),
+        },
+
+        theme: {
+          color: "#8b1e1e",
+        },
+
+        /* ====================================
+           PAYMENT SUCCESS HANDLER
+        ==================================== */
+
+        handler:
+          async function (
+            paymentResponse
+          ) {
+            try {
+              console.log(
+                "Razorpay payment response:",
+                paymentResponse
+              );
+
+              /* ==============================
+                 VERIFY PAYMENT WITH DJANGO
+              ============================== */
+
+              const verificationResponse =
+                await api.post(
+                  "/payments/verify-razorpay/",
+                  {
+                    order_id:
+                      localOrder.id,
+
+                    razorpay_order_id:
+                      paymentResponse
+                        .razorpay_order_id,
+
+                    razorpay_payment_id:
+                      paymentResponse
+                        .razorpay_payment_id,
+
+                    razorpay_signature:
+                      paymentResponse
+                        .razorpay_signature,
+                  }
+                );
+
+              console.log(
+                "Payment verification:",
+                verificationResponse.data
+              );
+
+              /* ==============================
+                 PAYMENT VERIFIED
+              ============================== */
+
+              toast.success(
+                "Payment successful! Order confirmed."
+              );
+
+              setPlacingOrder(
+                false
+              );
+
+              setSuccess(
+                "Payment successful! Your order has been confirmed."
+              );
+
+              /*
+               * Navigate to home for now.
+               *
+               * Later we can create a proper
+               * Order Success page.
+               */
+
+              navigate("/");
+
+            } catch (error) {
+              console.log(
+                "Payment verification error:",
+                error.response?.data
+              );
+
+              setError(
+                error.response?.data?.detail ||
+                "Payment verification failed."
+              );
+
+              setPlacingOrder(
+                false
+              );
+
+              toast.error(
+                error.response?.data?.detail ||
+                "Payment verification failed."
+              );
+            }
+          },
+
+        /* ====================================
+           RAZORPAY MODAL
+        ==================================== */
+
+        modal: {
+          ondismiss:
+            function () {
+              setPlacingOrder(
+                false
+              );
+
+              toast.error(
+                "Razorpay payment was cancelled."
+              );
+            },
+        },
+      };
+
+      /* ======================================
+         OPEN RAZORPAY
+      ====================================== */
+
+      const razorpay =
+        new window.Razorpay(
+          options
+        );
+
+      /* ======================================
+         PAYMENT FAILED
+      ====================================== */
+
+      razorpay.on(
+        "payment.failed",
+        function (response) {
+          console.log(
+            "Razorpay payment failed:",
+            response.error
+          );
+
+          setPlacingOrder(
+            false
+          );
+
+          setError(
+            response.error?.description ||
+            "Razorpay payment failed."
+          );
+
+          toast.error(
+            response.error?.description ||
+            "Razorpay payment failed."
+          );
+        }
       );
 
-      navigate("/");
+      razorpay.open();
+    };
 
-    } catch (error) {
-      console.log(
-        "Order creation error:",
-        error.response?.data
-      );
+  /* ==========================================
+     PLACE ORDER
+  ========================================== */
 
-      setError(
-        error.response?.data?.detail ||
-        "Could not place your order."
-      );
-    } finally {
-      setPlacingOrder(false);
-    }
-  };
+  const placeOrder =
+    async () => {
+      setError("");
+      setSuccess("");
 
-  /*
-   * ============================
-   * LOADING
-   * ============================
-   */
+      if (!selectedAddress) {
+        setError(
+          "Please select an address to proceed."
+        );
+
+        return;
+      }
+
+      if (cartItems.length === 0) {
+        setError(
+          "Your cart is empty."
+        );
+
+        return;
+      }
+
+      try {
+        setPlacingOrder(true);
+
+        /* ====================================
+           CREATE LOCAL ORDER
+        ==================================== */
+
+        const response =
+          await api.post(
+            "/orders/",
+            {
+              address_id:
+                Number(
+                  selectedAddress
+                ),
+
+              payment_method:
+                paymentMethod,
+            }
+          );
+
+        console.log(
+          "Order created:",
+          response.data
+        );
+
+        /* ====================================
+           COD
+        ==================================== */
+
+        if (
+          paymentMethod ===
+          "COD"
+        ) {
+          const order =
+            response.data.order ||
+            response.data;
+
+          toast.success(
+            `Order placed successfully! Order ID: #${order.id}`
+          );
+
+          setPlacingOrder(
+            false
+          );
+
+          navigate("/");
+
+          return;
+        }
+
+        /* ====================================
+           RAZORPAY
+        ==================================== */
+
+        if (
+          paymentMethod ===
+          "RAZORPAY"
+        ) {
+          await startRazorpayPayment(
+            response.data
+          );
+
+          return;
+        }
+
+      } catch (error) {
+        console.log(
+          "Order/payment error:",
+          error.response?.data
+        );
+
+        setError(
+          error.response?.data?.detail ||
+          error.message ||
+          "Could not process your order."
+        );
+
+        setPlacingOrder(
+          false
+        );
+      }
+    };
+
+  /* ==========================================
+     LOADING
+  ========================================== */
 
   if (loading) {
     return (
@@ -480,11 +869,13 @@ export default function Checkout() {
         <Header />
 
         <main className="checkout-loading">
+
           <div className="checkout-loader"></div>
 
           <p>
             Loading checkout...
           </p>
+
         </main>
 
         <Footer />
@@ -493,11 +884,9 @@ export default function Checkout() {
     );
   }
 
-  /*
-   * ============================
-   * PAGE
-   * ============================
-   */
+  /* ==========================================
+     PAGE
+  ========================================== */
 
   return (
     <div className="checkout-page">
@@ -510,7 +899,9 @@ export default function Checkout() {
 
         <button
           className="checkout-back"
-          onClick={() => navigate("/cart")}
+          onClick={() =>
+            navigate("/cart")
+          }
         >
           ← Back
         </button>
@@ -524,6 +915,7 @@ export default function Checkout() {
           </div>
 
           <div>
+
             <h1>
               Checkout
             </h1>
@@ -531,6 +923,7 @@ export default function Checkout() {
             <p>
               Complete your order securely
             </p>
+
           </div>
 
         </div>
@@ -571,14 +964,12 @@ export default function Checkout() {
 
             </div>
 
-            {/* HOME ONLY */}
-
             <div className="address-type-single">
               🏠 Home
             </div>
 
             {/* =================================
-                MANUAL ADDRESS FORM
+                ADDRESS FORM
             ================================== */}
 
             <form
@@ -598,8 +989,12 @@ export default function Checkout() {
                   <input
                     type="text"
                     name="full_name"
-                    value={addressForm.full_name}
-                    onChange={handleAddressChange}
+                    value={
+                      addressForm.full_name
+                    }
+                    onChange={
+                      handleAddressChange
+                    }
                     placeholder="John Doe"
                   />
 
@@ -615,8 +1010,12 @@ export default function Checkout() {
                   <input
                     type="tel"
                     name="phone"
-                    value={addressForm.phone}
-                    onChange={handleAddressChange}
+                    value={
+                      addressForm.phone
+                    }
+                    onChange={
+                      handleAddressChange
+                    }
                     placeholder="98765 43210"
                   />
 
@@ -636,7 +1035,9 @@ export default function Checkout() {
                   value={
                     addressForm.address_line
                   }
-                  onChange={handleAddressChange}
+                  onChange={
+                    handleAddressChange
+                  }
                   placeholder="House No, Street Name"
                   rows="3"
                 />
@@ -655,8 +1056,12 @@ export default function Checkout() {
                   <input
                     type="text"
                     name="city"
-                    value={addressForm.city}
-                    onChange={handleAddressChange}
+                    value={
+                      addressForm.city
+                    }
+                    onChange={
+                      handleAddressChange
+                    }
                     placeholder="Kozhikode"
                   />
 
@@ -672,8 +1077,12 @@ export default function Checkout() {
                   <input
                     type="text"
                     name="state"
-                    value={addressForm.state}
-                    onChange={handleAddressChange}
+                    value={
+                      addressForm.state
+                    }
+                    onChange={
+                      handleAddressChange
+                    }
                     placeholder="Kerala"
                   />
 
@@ -689,8 +1098,12 @@ export default function Checkout() {
                   <input
                     type="text"
                     name="pincode"
-                    value={addressForm.pincode}
-                    onChange={handleAddressChange}
+                    value={
+                      addressForm.pincode
+                    }
+                    onChange={
+                      handleAddressChange
+                    }
                     placeholder="673001"
                   />
 
@@ -708,8 +1121,12 @@ export default function Checkout() {
                 <input
                   type="text"
                   name="country"
-                  value={addressForm.country}
-                  onChange={handleAddressChange}
+                  value={
+                    addressForm.country
+                  }
+                  onChange={
+                    handleAddressChange
+                  }
                   placeholder="India"
                 />
 
@@ -718,7 +1135,9 @@ export default function Checkout() {
               <button
                 type="submit"
                 className="save-address-button"
-                disabled={savingAddress}
+                disabled={
+                  savingAddress
+                }
               >
                 {savingAddress
                   ? "Saving Address..."
@@ -732,72 +1151,99 @@ export default function Checkout() {
             ================================== */}
 
             {addresses.length > 0 && (
-
               <div className="saved-addresses-section">
 
                 <div className="saved-address-title">
                   Saved Addresses
                 </div>
 
-                {addresses.map((address) => (
-
-                  <label
-                    key={address.id}
-                    className={
-                      String(address.id) ===
-                      String(selectedAddress)
-                        ? "saved-address selected"
-                        : "saved-address"
-                    }
-                  >
-
-                    <input
-                      type="radio"
-                      name="address"
-                      value={address.id}
-                      checked={
-                        String(address.id) ===
-                        String(selectedAddress)
-                      }
-                      onChange={() =>
-                        setSelectedAddress(
-                          String(address.id)
+                {addresses.map(
+                  (address) => (
+                    <label
+                      key={address.id}
+                      className={
+                        String(
+                          address.id
+                        ) ===
+                        String(
+                          selectedAddress
                         )
+                          ? "saved-address selected"
+                          : "saved-address"
                       }
-                    />
+                    >
 
-                    <div>
+                      <input
+                        type="radio"
+                        name="address"
+                        value={
+                          address.id
+                        }
+                        checked={
+                          String(
+                            address.id
+                          ) ===
+                          String(
+                            selectedAddress
+                          )
+                        }
+                        onChange={() =>
+                          setSelectedAddress(
+                            String(
+                              address.id
+                            )
+                          )
+                        }
+                      />
 
-                      <strong>
-                        {address.full_name}
-                      </strong>
+                      <div>
 
-                      <p>
-                        {address.address_line}
-                      </p>
+                        <strong>
+                          {
+                            address.full_name
+                          }
+                        </strong>
 
-                      <p>
-                        {address.city},{" "}
-                        {address.state} -{" "}
-                        {address.pincode}
-                      </p>
+                        <p>
+                          {
+                            address.address_line
+                          }
+                        </p>
 
-                      <p>
-                        {address.country}
-                      </p>
+                        <p>
+                          {
+                            address.city
+                          }
+                          ,{" "}
+                          {
+                            address.state
+                          }
+                          {" - "}
+                          {
+                            address.pincode
+                          }
+                        </p>
 
-                      <span>
-                        📞 {address.phone}
-                      </span>
+                        <p>
+                          {
+                            address.country
+                          }
+                        </p>
 
-                    </div>
+                        <span>
+                          📞{" "}
+                          {
+                            address.phone
+                          }
+                        </span>
 
-                  </label>
+                      </div>
 
-                ))}
+                    </label>
+                  )
+                )}
 
               </div>
-
             )}
 
           </section>
@@ -816,64 +1262,79 @@ export default function Checkout() {
 
             <div className="summary-products">
 
-              {cartItems.map((item) => {
+              {cartItems.map(
+                (item) => {
 
-                const price =
-                  Number(
-                    item.product?.price || 0
-                  );
+                  const price =
+                    Number(
+                      item.product?.price ||
+                      0
+                    );
 
-                const itemTotal =
-                  price *
-                  Number(item.quantity);
+                  const itemTotal =
+                    price *
+                    Number(
+                      item.quantity
+                    );
 
-                return (
-                  <div
-                    className="summary-product"
-                    key={item.id}
-                  >
+                  return (
+                    <div
+                      className="summary-product"
+                      key={item.id}
+                    >
 
-                    <div className="summary-product-image">
+                      <div className="summary-product-image">
 
-                      {item.image ? (
+                        {item.image ? (
+                          <img
+                            src={
+                              imageUrl(
+                                item.image.image
+                              )
+                            }
+                            alt={
+                              item.product?.name ||
+                              "Product"
+                            }
+                          />
+                        ) : (
+                          <span>
+                            IMG
+                          </span>
+                        )}
 
-                        <img
-                          src={imageUrl(
-                            item.image.image
-                          )}
-                          alt={
-                            item.product?.name ||
-                            "Product"
+                      </div>
+
+                      <div className="summary-product-info">
+
+                        <strong>
+                          {
+                            item.product?.name
                           }
-                        />
+                        </strong>
 
-                      ) : (
                         <span>
-                          IMG
+                          Qty:{" "}
+                          {
+                            item.quantity
+                          }
                         </span>
-                      )}
+
+                        <b>
+                          ₹
+                          {
+                            formatPrice(
+                              itemTotal
+                            )
+                          }
+                        </b>
+
+                      </div>
 
                     </div>
-
-                    <div className="summary-product-info">
-
-                      <strong>
-                        {item.product?.name}
-                      </strong>
-
-                      <span>
-                        Qty: {item.quantity}
-                      </span>
-
-                      <b>
-                        ₹{formatPrice(itemTotal)}
-                      </b>
-
-                    </div>
-
-                  </div>
-                );
-              })}
+                  );
+                }
+              )}
 
             </div>
 
@@ -888,7 +1349,12 @@ export default function Checkout() {
               </span>
 
               <strong>
-                ₹{formatPrice(subtotal)}
+                ₹
+                {
+                  formatPrice(
+                    subtotal
+                  )
+                }
               </strong>
 
             </div>
@@ -902,40 +1368,14 @@ export default function Checkout() {
               </span>
 
               <strong>
-                {shipping === 0
-                  ? "FREE"
-                  : `₹${formatPrice(
-                      shipping
-                    )}`}
+                FREE
               </strong>
 
             </div>
 
-            {/* FREE SHIPPING MESSAGE */}
-
-            {remainingForFreeShipping > 0 && (
-
-              <div className="free-shipping-message">
-
-                Add ₹
-                {formatPrice(
-                  remainingForFreeShipping
-                )}{" "}
-                more for free shipping!
-
-              </div>
-
-            )}
-
-            {shipping === 0 && (
-
-              <div className="free-shipping-message success">
-
-                🎉 You qualify for free shipping!
-
-              </div>
-
-            )}
+            <div className="free-shipping-message success">
+              🎉 Free shipping on this order!
+            </div>
 
             <div className="summary-divider"></div>
 
@@ -948,12 +1388,110 @@ export default function Checkout() {
               </span>
 
               <strong>
-                ₹{formatPrice(total)}
+                ₹
+                {
+                  formatPrice(
+                    total
+                  )
+                }
               </strong>
 
             </div>
 
-            {/* PLACE ORDER */}
+            {/* =================================
+                PAYMENT METHOD
+            ================================== */}
+
+            <div className="payment-method-section">
+
+              <h3>
+                Payment Method
+              </h3>
+
+              {/* COD */}
+
+              <label
+                className={
+                  paymentMethod === "COD"
+                    ? "payment-option selected"
+                    : "payment-option"
+                }
+              >
+
+                <input
+                  type="radio"
+                  name="payment_method"
+                  value="COD"
+                  checked={
+                    paymentMethod ===
+                    "COD"
+                  }
+                  onChange={() =>
+                    setPaymentMethod(
+                      "COD"
+                    )
+                  }
+                />
+
+                <div className="payment-option-content">
+
+                  <strong>
+                    💵 Cash on Delivery
+                  </strong>
+
+                  <span>
+                    Pay when your order arrives
+                  </span>
+
+                </div>
+
+              </label>
+
+              {/* RAZORPAY */}
+
+              <label
+                className={
+                  paymentMethod ===
+                  "RAZORPAY"
+                    ? "payment-option selected"
+                    : "payment-option"
+                }
+              >
+
+                <input
+                  type="radio"
+                  name="payment_method"
+                  value="RAZORPAY"
+                  checked={
+                    paymentMethod ===
+                    "RAZORPAY"
+                  }
+                  onChange={() =>
+                    setPaymentMethod(
+                      "RAZORPAY"
+                    )
+                  }
+                />
+
+                <div className="payment-option-content">
+
+                  <strong>
+                    💳 Razorpay
+                  </strong>
+
+                  <span>
+                    UPI, Cards, Net Banking & more
+                  </span>
+
+                </div>
+
+              </label>
+
+            </div>
+
+            {/* =================================
+                PLACE ORDER
+            ================================== */}
 
             <button
               className="place-order-button"
@@ -966,21 +1504,22 @@ export default function Checkout() {
             >
 
               {placingOrder
-                ? "Placing Order..."
-                : "🔒 Place Order"}
+                ? "Processing..."
+                : paymentMethod ===
+                  "RAZORPAY"
+                  ? "💳 Pay with Razorpay"
+                  : "🔒 Place Order"}
 
             </button>
 
             {!selectedAddress && (
-
               <p className="address-warning">
                 Please select an address to proceed
               </p>
-
             )}
 
             <div className="secure-checkout">
-              🚚 Free shipping on orders over ₹500
+              🔒 Secure checkout
             </div>
 
           </aside>
