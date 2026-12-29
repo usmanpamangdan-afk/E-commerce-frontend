@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import api from "./api";
-import loginBg from "./assets/LOGIN-PAGE BG.jpg";
+import loginBg from "./assets/LOGIN-PAGE BG.JPG";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";

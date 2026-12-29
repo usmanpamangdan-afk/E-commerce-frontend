@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api";
-import loginBg from "../assets/LOGIN-PAGE BG.JPG";
-
+import loginBg from "../assets/LOGIN-PAGE BG.JPG"
 export default function Register() {
   const navigate = useNavigate();
 
