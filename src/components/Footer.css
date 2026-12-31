@@ -61,9 +61,6 @@
   color: #ffffff;
 }
 
-.footer-brand h2::first-letter {
-  color: #2196f3;
-}
 
 .footer-brand p {
   max-width: 280px;

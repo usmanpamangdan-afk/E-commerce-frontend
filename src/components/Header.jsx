@@ -6,7 +6,7 @@ import {
 } from "@heroicons/react/24/outline";
 
 import "./Header.css";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo.jpg";
 import { useCart } from "../context/CartContext";
 
 export default function Header() {

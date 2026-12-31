@@ -1,6 +1,7 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Header from "../components/Header";
+import Header from "../components/header";
 import api from "../api";
 import "./Products.css";
 import Footer from "../components/Footer";
@@ -38,13 +39,23 @@ export default function Products() {
     api
       .get("/categories/")
       .then((res) => {
-        setCategories(res.data.results ?? res.data);
+        const data = res.data;
+
+        if (Array.isArray(data)) {
+          setCategories(data);
+        } else if (Array.isArray(data.results)) {
+          setCategories(data.results);
+        } else {
+          setCategories([]);
+        }
       })
       .catch((err) => {
         console.log(
           "Category error:",
           err.response?.data
         );
+
+        setCategories([]);
       });
   }, []);
 
@@ -86,24 +97,47 @@ export default function Products() {
             api.get("/product-ratings/"),
           ]);
 
-        // Backend now returns products directly
-        setProducts(
-          productRes.data.results ?? productRes.data
-        );
+        // PRODUCTS
+        const productData = productRes.data;
 
-        setProductImages(
-          imageRes.data.results ?? imageRes.data
-        );
+        if (Array.isArray(productData)) {
+          setProducts(productData);
+        } else if (Array.isArray(productData.results)) {
+          setProducts(productData.results);
+        } else {
+          setProducts([]);
+        }
 
-        setRatings(
-          ratingRes.data.results ?? ratingRes.data
-        );
+        // PRODUCT IMAGES
+        const imageData = imageRes.data;
 
+        if (Array.isArray(imageData)) {
+          setProductImages(imageData);
+        } else if (Array.isArray(imageData.results)) {
+          setProductImages(imageData.results);
+        } else {
+          setProductImages([]);
+        }
+
+        // RATINGS
+        const ratingData = ratingRes.data;
+
+        if (Array.isArray(ratingData)) {
+          setRatings(ratingData);
+        } else if (Array.isArray(ratingData.results)) {
+          setRatings(ratingData.results);
+        } else {
+          setRatings([]);
+        }
       } catch (err) {
         console.log(
           "Products API error:",
           err.response?.data
         );
+
+        setProducts([]);
+        setProductImages([]);
+        setRatings([]);
       }
     };
 
@@ -157,9 +191,13 @@ export default function Products() {
       // GET USER CART
       const cartResponse = await api.get("/carts/");
 
-      const carts =
-        cartResponse.data.results ??
-        cartResponse.data;
+      const cartData = cartResponse.data;
+
+      const carts = Array.isArray(cartData)
+        ? cartData
+        : Array.isArray(cartData?.results)
+        ? cartData.results
+        : cartData;
 
       let cart;
 
@@ -168,13 +206,11 @@ export default function Products() {
         carts.length > 0
       ) {
         cart = carts[0];
-
       } else if (
         carts &&
         !Array.isArray(carts)
       ) {
         cart = carts;
-
       } else {
         const newCartResponse =
           await api.post("/carts/");
@@ -186,9 +222,13 @@ export default function Products() {
       const variantResponse =
         await api.get("/product-variants/");
 
-      const variants =
-        variantResponse.data.results ??
-        variantResponse.data;
+      const variantData = variantResponse.data;
+
+      const variants = Array.isArray(variantData)
+        ? variantData
+        : Array.isArray(variantData?.results)
+        ? variantData.results
+        : [];
 
       const productVariant = variants.find(
         (item) =>
@@ -207,9 +247,13 @@ export default function Products() {
       const cartItemsResponse =
         await api.get("/cart-items/");
 
-      const cartItems =
-        cartItemsResponse.data.results ??
-        cartItemsResponse.data;
+      const cartItemsData = cartItemsResponse.data;
+
+      const cartItems = Array.isArray(cartItemsData)
+        ? cartItemsData
+        : Array.isArray(cartItemsData?.results)
+        ? cartItemsData.results
+        : [];
 
       const existingItem = cartItems.find(
         (item) =>
@@ -250,7 +294,6 @@ export default function Products() {
       toast.success(
         `${product.name} added to cart successfully!`
       );
-
     } catch (err) {
       console.log(
         "Add to cart error:",

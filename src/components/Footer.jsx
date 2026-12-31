@@ -17,7 +17,7 @@ export default function Footer() {
 
           {/* Brand */}
           <div className="footer-section footer-brand">
-            <h2> E-Shop</h2>
+            <h2> USMANS HUB</h2>
 
             <p>
               Your one-stop destination for the latest products
@@ -40,7 +40,7 @@ export default function Footer() {
             <h3>Our Address</h3>
 
             <p>
-              E-Shop Headquarters
+              USMANS HUB  Headquarters
             </p>
 
             <p>
@@ -48,7 +48,7 @@ export default function Footer() {
             </p>
 
             <p>
-              support@eshop.com
+              support@usmanshub.com
             </p>
 
             <p>
@@ -112,7 +112,7 @@ export default function Footer() {
           </div>
 
           <p>
-            © 2026 E-Shop. All rights reserved.
+            © 2026 Usmans Hub. All rights reserved.
           </p>
 
         </div>
