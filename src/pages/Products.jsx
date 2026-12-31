@@ -1,7 +1,6 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Header from "./components/Header";
+import Header from "../components/Header";
 import api from "../api";
 import "./Products.css";
 import Footer from "../components/Footer";
@@ -19,6 +18,7 @@ const MAX_PRICE = 100000;
 
 export default function Products() {
   const navigate = useNavigate();
+
 
   const { loadCartCount } = useCart();
 
